@@ -13,3 +13,8 @@ ml-*/
 results/phase2/feats.npz
 results/phase2/runs.csv
 results/phase2/tuning.csv
+results/phase3/feats.npz
+results/phase3/runs.csv
+results/phase3/tuning.csv
+results/phase3/basis.pt
+*.pt
