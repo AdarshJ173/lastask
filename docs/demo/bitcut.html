@@ -21,7 +21,7 @@
 .stats b { display: block; font: 700 26px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .stats span { font-size: 11.5px; color: var(--ink-3); }
 .hot2 b { color: var(--hot); }
-#curve { width: 100%; height: 260px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 18px; }
+#curve { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 18px; }
 .legend2 { display: flex; gap: 18px; justify-content: center; font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
 .legend2 i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .ref { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 14px; }
@@ -45,7 +45,7 @@
 
 <section class="panel">
 <div class="row">
-<div><h2 class="h2s">Run it</h2><p class="muted">Each dot is one guess, plotted along the true rule (right is better). Watch the cloud move and shrink.</p></div>
+<div><h2 class="h2s">Run it</h2><p class="muted">Each dot is one guess, plotted along the true rule (right is better). Watch the cloud move right and tighten.</p></div>
 <div class="tools"><span class="pill" id="seedlbl">world 1</span><button class="btn" id="new">New world</button><button class="btn hot" id="run">Run</button></div>
 </div>
 <div class="lanes">
@@ -54,7 +54,7 @@
 <div class="lane"><h3>Passive Bayes</h3><p class="sub">Same posterior, checks a random prompt's sampled answer</p><canvas id="c1" width="560" height="560"></canvas>
 <div class="stats"><div><b id="n1">0</b><span>checks</span></div><div><b id="a1">–</b><span>held-out accuracy</span></div><div><b id="h1">–</b><span>checks to 90%</span></div></div></div>
 </div>
-<svg id="curve" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Held-out accuracy against verifier checks"></svg>
+<svg id="curve" viewBox="0 0 1000 260" role="img" aria-label="Held-out accuracy against verifier checks"></svg>
 <div class="legend2"><span><i style="background:var(--hot)"></i>BitCut</span><span><i style="background:var(--ink-3)"></i>Passive Bayes</span><span><i style="background:var(--line);height:2px"></i>90% line</span></div>
 </section>
 
