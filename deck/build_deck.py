@@ -3,8 +3,8 @@
 Every chart number is read from the committed results files at build time:
   results/report_1b.txt, results/runs.csv, results/runs_1b.csv (BitCut)
 LastAsk numbers are the README results table (summary-*.csv).
-Phase 2 numbers are read from results/phase2/report.txt if it exists, else the
-Phase 2 slide says the run is still going.
+Phase 2 numbers are read from results/phase2/report.txt and transfer.json if
+they exist, else the Phase 2 slide says the run is still going.
 
 Fonts: Inter and Inter Display (SIL OFL 1.1) are subset and inlined as WOFF2
 when fontTools + brotli and the system Inter fonts are available; otherwise
@@ -223,12 +223,24 @@ CRIT = """<ul class="p2crit rv" style="margin-top:26px">
 
 def phase2_block():
     rep = ROOT / "results/phase2/report.txt"
-    if rep.exists():
+    tr = ROOT / "results/phase2/transfer.json"
+    if rep.exists() and tr.exists():
+        import json
         body = rep.read_text()
-        verdict = "".join(f"<li>{l.strip()}</li>" for l in body.splitlines() if re.search(r"\b(PASS|FAIL|no signal)\b", l))
-        return (f'<div class="p2"><div>{SPEC}{CRIT}</div>'
-                f'<div class="card rv"><span class="chip pass" style="background:var(--card-2);color:var(--ink-2)">Results</span>'
-                f'<ul class="p2crit" style="margin-top:22px">{verdict}</ul></div></div>')
+        gate = {int(k): (float(b), float(o)) for k, b, o in
+                re.findall(r"K=(\d+): base pick ([\d.]+), oracle ([\d.]+)", body)}
+        p3 = [float(x) for x in re.findall(r"P3 placebo median change ([-\d.]+)", body)]
+        p4 = [float(x) for x in re.findall(r"P4 bitcut amplification ([-\d.]+)", body)]
+        t = json.loads(tr.read_text())
+        b, bc, orc = t["base"], t["bitcut_a1"], t["oracle"]
+        pct = lambda v: f"{100 * v:.1f}%"
+        return f"""<div class="ver">
+    <div class="card f rv"><span class="chip fail">Fail</span><h4>Gate · Is there signal?</h4><p>An adapter fit on all 32,768 labels re-ranked answers at {pct(gate[8][1])} (<span class="k">K</span> = 8) and {pct(gate[32][1])} (<span class="k">K</span> = 32). Doing nothing scored {pct(gate[8][0])}. P1 and P2: no signal to learn.</p></div>
+    <div class="card rv"><span class="chip pass">Pass</span><h4>P3 · Placebo learns nothing</h4><p>Median change {f"{100 * p3[0]:.1f}".replace("-", "−")} and {f"{100 * p3[1]:.1f}".replace("-", "−")} points. Every learner, BitCut included, ended below the base model.</p></div>
+    <div class="card f rv"><span class="chip fail">Fail</span><h4>P4 · Bits amplify</h4><p>Amplification {f"{p4[0]:.2f}".replace("-", "−")} and {f"{p4[1]:.2f}".replace("-", "−")}. Fitting noise made the model worse, BitCut most of all.</p></div>
+    <div class="card f rv"><span class="chip fail">Fail</span><h4>T · Adapter in the real model</h4><p>Greedy GSM8K fell from {pct(b["acc"])} to {pct(bc["acc"])} ({bc["gained"]} gained, {bc["lost"]} lost of {fmt(b["n"])}). Even the all-label adapter cost {100 * (b["acc"] - orc["acc"]):.1f} points.</p></div>
+  </div>
+  <p class="kicker rv" style="margin-top:26px;font-size:25px">Qwen2.5-0.5B-Instruct, 8 answers per GSM8K problem, adapter on random MLP directions. The toy-world win needs a subspace that <em>holds a better model</em>; a random one did not.</p>"""
     return (f'<div class="p2"><div>{SPEC}{CRIT}</div>'
             '<div class="pending rv"><span class="chip run">Running now</span>'
             '<h4>Results land on this slide when the run finishes.</h4>'
