@@ -83,7 +83,7 @@ def dataflow():
              ("gpu.py gen", "greedy baseline on test\n8 samples per prompt\nT=1, top-p 1, top-k 0\n400 new tokens", ORANGE, ORANGEF),
              ("Verifier", "last \\boxed{} or last\nnumber vs gold;\nlabels y for all\n47,416 answers", ORANGE, ORANGEF),
              ("gpu.py feats", "per-answer sum log p,\nlength, and gradient\nG ∈ ℝ⁶⁴ of mean\nlog p wrt adapter", ORANGE, ORANGEF),
-             ("feats.npz", "the whole world the\nCPU learners see\n(committed, ~MBs)", GRAY, GRAYF),
+             ("feats.npz", "the whole world the\nCPU learners see\n(rebuilt by gpu.py,\nnot committed)", GRAY, GRAYF),
              ("CPU learners", "BitCut, passive Bayes,\nGRPO, ES, placebo\npre-registered seeds\nand budgets", BLUE, BLUEF)]
     for x, (t, b, ec, fc) in zip(xs, items):
         box(ax, x, y0, w, h, t, b, ec=ec, fc=fc, fs=7.0)
