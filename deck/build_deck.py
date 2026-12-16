@@ -107,7 +107,7 @@ def phase2():
     t_ok = any(v["mcnemar_one_sided_p"] < 0.05 for k, v in tr.items() if k.startswith("bitcut"))
     chips.append(f'<span class="chip {"ok" if t_ok else "no"}">{"✓" if t_ok else "✗"} Transfer test</span>')
     return dict(BASE8=f"{float(k8.group(1))*100:.1f}", OR8=f"{float(k8.group(2))*100:.1f}",
-                T_BASE=f"{tr['base']['acc']*100:.1f}", T_BC=f"{max(bc)*100:.1f}", T_N=f"{tr['base']['n']:,}",
+                T_BASE=f"{tr['base']['acc']*100:.1f}", T_BC=f"{tr['bitcut_a1']['acc']*100:.1f}", T_LO=f"{min(bc)*100:.1f}", T_HI=f"{max(bc)*100:.1f}", T_N=f"{tr['base']['n']:,}",
                 LABELS=labels, P2CHIPS="".join(chips))
 
 
