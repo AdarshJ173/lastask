@@ -8,12 +8,12 @@ over the 5 seeds), final.csv (each run's last checkpoint) and transfer.json
 against the base model). Run from the repo root after phase2_run and
 gpu.py evalt:  python phase2/summarize.py
 """
-import json
+import os, json
 from math import comb
 from pathlib import Path
 import pandas as pd
 
-OUT = Path(__file__).resolve().parent.parent / "results" / "phase2"
+OUT = Path(os.environ.get("LASTASK_RESULTS", Path(__file__).resolve().parent.parent / "results" / "phase2"))
 df = pd.read_csv(OUT / "runs.csv").drop(columns=["theta", "cfg", "split"])
 for c in ("greedy", "sampled", "loglik_bits", "base_greedy", "bits_per_call", "amplification"):
     df[c] = df[c].round(5)

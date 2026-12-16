@@ -16,7 +16,7 @@ import numpy as np
 from .realworld import RealWorld, evaluate, oracle_theta
 from .run import build, GRIDS, CHECKPOINTS
 
-OUT = Path(__file__).resolve().parent.parent / "results" / "phase2"
+OUT = Path(os.environ.get("LASTASK_RESULTS", Path(__file__).resolve().parent.parent / "results" / "phase2"))
 KS = [8, 32]
 BUDGET_BAYES, BUDGET_BASE = 2048, 4096
 BIG = dict(M=1024, mh_steps=10)

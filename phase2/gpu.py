@@ -23,6 +23,8 @@ N_TRAIN = 4608           # 4096 query pool + 512 validation
 OUT = Path(os.environ.get("OUT", "/workspace/out"))
 SYSTEM = "Please reason step by step, and put your final answer within \\boxed{}."
 MAX_NEW = 400
+BASIS = os.environ.get("BASIS", "random")   # "data" = Phase 3 basis from `dirs`
+N_POOL = 4096
 
 
 # ---------------------------------------------------------------- verifier
@@ -70,6 +72,12 @@ class KAdapter(torch.nn.Module):
     def __init__(self, base, l, K, theta_ref):
         super().__init__()
         self.base, self.theta_ref = base, theta_ref
+        if BASIS == "data":                            # Phase 3: directions from `dirs`
+            b = torch.load(OUT / "basis.pt")
+            v, u = b["V"][l].float(), b["U"][l].float() * b["A"][l].float()[None, :]
+            self.register_buffer("v", v[:, :K].contiguous())
+            self.register_buffer("u", u[:, :K].contiguous())
+            return
         g = torch.Generator().manual_seed(1234 + l)
         v = torch.randn(base.in_features, KMAX, generator=g)
         u = torch.randn(base.out_features, KMAX, generator=g)
@@ -188,6 +196,65 @@ def cmd_feats(bs=8):
     print("feats done", flush=True)
 
 
+def _batch(tok, chunk, eos):
+    p_ids = [tok(p, add_special_tokens=False)["input_ids"] for p, _ in chunk]
+    c_ids = [tok(c + eos, add_special_tokens=False)["input_ids"] for _, c in chunk]
+    T = max(len(a) + len(b) for a, b in zip(p_ids, c_ids))
+    ids = torch.full((len(chunk), T), tok.pad_token_id, dtype=torch.long)
+    mask = torch.zeros_like(ids); lab = torch.zeros_like(ids, dtype=torch.bool)
+    for j, (a, b) in enumerate(zip(p_ids, c_ids)):
+        ids[j, :len(a) + len(b)] = torch.tensor(a + b)
+        mask[j, :len(a) + len(b)] = 1
+        lab[j, len(a):len(a) + len(b)] = True
+    return ids.cuda(), mask.cuda(), lab.cuda()
+
+
+def cmd_dirs():
+    """Phase 3 basis (PREREGISTRATION.md): per layer, the contrast gradient of
+    mean log-prob (correct minus wrong answers) on the 512 validation prompts
+    only, then its top singular directions."""
+    global BASIS
+    BASIS = "random"                                   # adapter off while building
+    tok, model, ref = load()
+    tok.padding_side = "right"
+    eos = tok.eos_token or "<|im_end|>"
+    Ws = [layer.mlp.down_proj.base.weight for layer in model.model.layers]
+    for w in Ws:
+        w.requires_grad_(True)
+    acc = [torch.zeros(w.shape, dtype=torch.float32, device="cuda") for w in Ws]
+    rows = [json.loads(l) for l in open(OUT / "cands.jsonl")]
+    val = [r for r in rows if r["split"] == "train" and N_POOL <= r["idx"] < N_TRAIN]
+    used = 0
+    for n, r in enumerate(val):
+        y = r["correct"]
+        nc = sum(y)
+        if nc == 0 or nc == A:
+            continue
+        c = torch.tensor([1.0 / nc if v else -1.0 / (A - nc) for v in y], device="cuda")
+        ids, mask, lab = _batch(tok, [(r["prompt"], t) for t in r["texts"]], eos)
+        logits = model(input_ids=ids, attention_mask=mask).logits[:, :-1].float()
+        lp = torch.log_softmax(logits, -1).gather(-1, ids[:, 1:, None])[..., 0]
+        meanlp = (lp * lab[:, 1:]).sum(1) / lab[:, 1:].sum(1).clamp(min=1)
+        (meanlp * c).sum().backward()
+        for a, w in zip(acc, Ws):
+            a += w.grad.float(); w.grad = None
+        used += 1
+        if n % 64 == 0:
+            print(f"dirs {n}/{len(val)} used {used} {time.strftime('%X')}", flush=True)
+    U, V, S = [], [], []
+    for a in acc:
+        u, s, vh = torch.linalg.svd(a, full_matrices=False)
+        U.append(u[:, :KMAX].cpu()); S.append(s[:KMAX].cpu()); V.append(vh[:KMAX].T.contiguous().cpu())
+    smax = max(float(s[0]) for s in S)
+    torch.save(dict(U=U, V=V, A=[s / smax for s in S], S=S, used=used), OUT / "basis.pt")
+    info = dict(val_prompts=len(val), mixed_prompts_used=used, smax=smax,
+                top1_by_layer=[round(float(s[0]) / smax, 4) for s in S],
+                energy_top8=[round(float((s[:8] ** 2).sum() / (s ** 2).sum()), 4) for s in S],
+                energy_top64=[round(float((s[:64] ** 2).sum() / (s ** 2).sum()), 4) for s in S])
+    (OUT / "basis_info.json").write_text(json.dumps(info))
+    print("dirs done", json.dumps(info)[:300], flush=True)
+
+
 def cmd_evalt(path):
     """Greedy test accuracy for each named adapter in a JSON file {name: [theta...]}."""
     tok, model, ref = load()
@@ -208,4 +275,4 @@ def cmd_evalt(path):
 
 
 if __name__ == "__main__":
-    {"gen": cmd_gen, "feats": cmd_feats, "evalt": lambda: cmd_evalt(sys.argv[2])}[sys.argv[1]]()
+    {"gen": cmd_gen, "dirs": cmd_dirs, "feats": cmd_feats, "evalt": lambda: cmd_evalt(sys.argv[2])}[sys.argv[1]]()

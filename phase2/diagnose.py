@@ -9,13 +9,13 @@ the 8 sampled answers is correct, separately from whether a learner finds it:
   wrong answers within informative test prompts.
 Writes results/phase2/diagnose.json.  python phase2/diagnose.py
 """
-import json, sys
+import os, json, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bitcut.realworld import RealWorld, evaluate, oracle_theta
 
-OUT = Path(__file__).resolve().parent.parent / "results" / "phase2"
+OUT = Path(os.environ.get("LASTASK_RESULTS", Path(__file__).resolve().parent.parent / "results" / "phase2"))
 
 
 def pick(w, x, th):
