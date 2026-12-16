@@ -1,11 +1,13 @@
-# MovieLens data must never be committed (see Data and license in README)
-*.npz
+__pycache__/
 *.pyc
-*.zip
 .venv/
+# MovieLens data and LastAsk checkpoints must never be committed (see Data and license in README)
+u.data
+ratings.dat
+ml-*/
+*.zip
+*.npz
 100k.csv
 1m.csv
-__pycache__/
-ml-*/
-ratings.dat
-u.data
+# Phase 2 features are derived from GSM8K (MIT) and Qwen2.5 outputs, and are needed to rerun the CPU learners
+!results/phase2/*.npz
