@@ -107,7 +107,7 @@ def receipt():
     ax.plot([C], [0.5], "o", color=BLUE, ms=6)
     ax.text(C, 0.78, "C = bias + read votes = 7", ha="center", fontsize=6.8, color=TEXT)
     ax.text(C, 0.13, "every completion lies in [C − R, C + R] = [1, 13]", ha="center", fontsize=6.8, color=TEXT2)
-    ax.text(0.2, 0.5, "decision\nboundary", fontsize=6.2, color=TEXT2, va="center")
+    ax.text(-0.4, 0.5, "decision\nboundary", fontsize=6.2, color=TEXT2, va="center", ha="right")
     ax.set_xlim(-4, 15); ax.set_ylim(0, 1); ax.set_yticks([])
     ax.grid(False); ax.spines["left"].set_visible(False)
     ax.set_xlabel("final score after all 16 answers")

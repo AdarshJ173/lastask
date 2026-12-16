@@ -9,8 +9,8 @@ negative result, kept here in full. Design and thresholds:
 
 ### Set-up in one paragraph
 
-For every GSM8K problem (5,927 train-split prompts used as the pool and
-validation, 1,319 test) the base model sampled 8 answers at temperature 1
+For 5,927 GSM8K problems (4,608 train-split prompts: a 4,096-prompt
+query pool and 512 for validation; plus all 1,319 test problems) the base model sampled 8 answers at temperature 1
 (47,416 answers, mean 295 tokens). A K-dimensional adapter lives on the
 MLP down-projections, spanned by a fixed random basis (seed 1234). Each
 answer gets a feature vector: the gradient of its mean log-probability
