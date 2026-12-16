@@ -150,10 +150,13 @@
 <pre><code>git clone https://github.com/AdarshJ173/lastask && cd lastask
 pip install -r requirements.txt
 python -m unittest discover -s tests -t .
-python -m bitcut.run tune && python -m bitcut.run main && python -m bitcut.report  <span class="cm"># Phase 1, ~7 min</span>
-python -m bitcut.run main_1b                                                         <span class="cm"># Phase 1b, ~35 min</span>
-python figs/make_figs.py && python figs/phase2_figs.py                               <span class="cm"># every figure</span>
-<span class="cm"># Phase 2 needs one GPU: phase2/gpu.py gen, feats, evalt (steps in RESULTS.md)</span></code></pre>
+<span class="cm"># Phase 1, about 7 minutes on a laptop</span>
+python -m bitcut.run tune && python -m bitcut.run main && python -m bitcut.report
+<span class="cm"># Phase 1b, about 35 minutes</span>
+python -m bitcut.run main_1b
+<span class="cm"># every figure</span>
+python figs/make_figs.py && python figs/phase2_figs.py
+<span class="cm"># Phase 2 needs one GPU: steps in RESULTS.md</span></code></pre>
 <div class="links">
 <a class="btn" href="https://github.com/AdarshJ173/lastask/blob/main/PREREGISTRATION.md">Pre-registration</a>
 <a class="btn" href="https://github.com/AdarshJ173/lastask/blob/main/RESULTS.md">Full results</a>
