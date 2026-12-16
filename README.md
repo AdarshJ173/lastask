@@ -33,7 +33,8 @@ On Hugging Face:
 |---|---|---|
 | LastAsk, MovieLens 100K / 1M (41,904 episodes per variant) | 50.3% / 44.8% fewer rating requests than the same network with exact stopping, for −0.18 / −0.21 accuracy points; 0 early answers differ from the full-information answer | Receipt exact; learned objective only slightly ahead of top-8 pruning |
 | BitCut Phase 1, toy world (pre-registered) | Particle collapse at K = 32 with 256 particles | **Failed** all 4 criteria as written |
-| BitCut Phase 1b, toy world, unseen seeds (pre-registered) | 23× to 91× fewer verifier calls to 90% accuracy than tuned GRPO and ES; active query choice adds only 1.4× to 2× over passive Bayes | **3 of 4 passed**; active choice (P2) failed |
+| BitCut Phase 1b, toy world, unseen seeds (pre-registered) | 23× to 91× fewer verifier calls to 90% accuracy than tuned GRPO and ES; active query choice read as 1.4× to 2× over passive Bayes | **3 of 4 passed**; active choice (P2) failed |
+| BitCut Phase 4, toy world, new seeds 20–24 (pre-registered) | The P2 question again, scored every 4 calls instead of on a √2 grid: active choice needs 1.94× to 2.11× fewer calls than passive Bayes | **P2 passed** at every K (bar 1.5×) |
 | BitCut Phase 2, Qwen2.5-0.5B-Instruct on GSM8K (pre-registered) | An adapter in a random 8 or 32-direction slice of the MLP weights, fit on all 32,768 labels, re-ranks no better than the base model (47.3–47.8% vs 47.9%); every learner ends below the base; BitCut's adapter in the weights cuts greedy accuracy from 46.2% to 1.5% | **Failed**: signal gate, P4 and transfer test fail; placebo control (P3) passes |
 
 **What the evidence supports.** The exact receipt is solid and cheap to
