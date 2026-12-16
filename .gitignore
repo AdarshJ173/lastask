@@ -1,0 +1,10 @@
+__pycache__/
+*.npz
+100k.csv
+1m.csv
+.venv/
+# MovieLens data must never be committed (see Data and license in README)
+u.data
+ratings.dat
+ml-*/
+*.zip
