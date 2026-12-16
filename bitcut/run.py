@@ -30,10 +30,11 @@ WORLDS = [("compressible", K) for K in KS] + [("lookup", 8), ("misspecified", 16
 
 
 def build(name, world, seed, cfg):
-    if name == "bitcut":
-        return BitCut(world, seed=seed)
-    if name == "passive":
-        return Passive(world, seed=seed)
+    cfg = {k: v for k, v in cfg.items() if k != "budget"}
+    if name.startswith("bitcut"):
+        return BitCut(world, seed=seed, **cfg)
+    if name.startswith("passive"):
+        return Passive(world, seed=seed, **cfg)
     if name in ("grpo_sub", "grpo_full"):
         return GRPO(world, seed=seed, **cfg)
     if name == "placebo":
@@ -48,14 +49,15 @@ def run_one(job):
     world = make_world(K, kind, seed)
     learner = build(name, world, seed, cfg)
     base = evaluate(world, 0.0)
+    cps = [c for c in CHECKPOINTS if c <= cfg.get("budget", BUDGET)]
     rows, t0, nxt = [], time.time(), 0
-    while nxt < len(CHECKPOINTS):
-        if learner.calls >= CHECKPOINTS[nxt] or learner.stopped:
+    while nxt < len(cps):
+        if learner.calls >= cps[nxt] or learner.stopped:
             m = evaluate(world, learner.delta_test())
             bits = float(np.mean(learner.bits)) if learner.bits else 0.0
             gain = m["loglik_bits"] - base["loglik_bits"]
             rows.append(dict(kind=kind, K=K, learner=name, seed=seed, cfg=json.dumps(cfg),
-                             checkpoint=CHECKPOINTS[nxt], calls=learner.calls, **m,
+                             checkpoint=cps[nxt], calls=learner.calls, **m,
                              base_greedy=base["greedy"], base_sampled=base["sampled"],
                              bits_per_call=bits, total_bits=float(np.sum(learner.bits)),
                              amplification=gain / bits if bits > 0 else float("nan"),

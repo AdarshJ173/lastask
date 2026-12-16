@@ -119,9 +119,9 @@ class BitCut:
 
     name = "bitcut"
 
-    def __init__(self, world, seed=0, M=256, n_cand=128, stop_bits=0.01, active=True):
+    def __init__(self, world, seed=0, M=256, n_cand=128, stop_bits=0.01, active=True, mh_steps=3):
         self.world, self.active = world, active
-        self.post = Posterior(world.K, M=M, seed=seed)
+        self.post = Posterior(world.K, M=M, seed=seed, mh_steps=mh_steps)
         self.rng = np.random.default_rng(seed + 7_000)
         self.n_cand, self.stop_bits = n_cand, stop_bits
         self.Gpool = world.g_sub(world.x_pool)
