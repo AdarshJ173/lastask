@@ -126,3 +126,87 @@ Changes from Phase 1, and only these:
 
 P1, P2 and P4 are unchanged. Results go in `results/runs_1b.csv` and
 RESULTS.md whatever they show.
+
+---
+
+# Phase 2: real language model (pre-registered before any GPU run)
+
+Written and committed before the GPU job was started, so before any Phase 2
+answer was sampled, any feature computed or any learner run. Phase 1 and 1b
+settings are not changed here.
+
+## Question
+
+Does the Phase 1b result (Bayesian inference in a tiny adapter subspace needs
+far fewer verifier calls than GRPO or ES) survive contact with a real model,
+real answers and a real verifier?
+
+## Setup (phase2/gpu.py, bitcut/realworld.py)
+
+- Model: Qwen2.5-0.5B-Instruct, bf16, system prompt asking for a boxed final
+  answer. Task: GSM8K (MIT licence). Verifier: the last boxed number (else
+  the last number) equals the reference answer.
+- Prompts: 4,608 GSM8K train questions (shuffled with seed 0): the first
+  4,096 are the query pool, the next 512 are a validation split used only
+  for baseline tuning. All 1,319 GSM8K test questions are the held-out set.
+  GSM8K is used instead of Countdown because a 0.5B model solves almost no
+  Countdown problems, which would leave nothing to learn.
+- Each prompt gets 8 answers sampled from the base model at temperature 1,
+  top-p 1, top-k off, no repetition penalty, up to 400 new tokens.
+- Adapter: theta in R^K added to every decoder layer's MLP down-projection
+  as sum_k theta_k (x . v_k) u_k with fixed random unit vectors (seed 1234).
+  K in {8, 32} are the first 8 and 32 of 64 directions.
+- Features: g(x, a) = gradient at theta = 0 of the answer's mean per-token
+  log-prob. Base score = the mean per-token log-prob. Both are rescaled on
+  the pool without labels (bitcut/realworld.py). A learner's policy picks
+  among the 8 sampled answers with softmax(base + <theta, g>). This is the
+  first-order picture of the adapted model restricted to those 8 answers.
+- A verifier call reveals whether one (prompt, answer) pair is correct.
+
+## Metric
+
+- Pick accuracy: on the 1,319 test prompts, is the answer the policy ranks
+  first among its 8 correct? (Stage 0 placebo stripping, as in Phase 1.)
+- Base = pick accuracy at theta = 0. Oracle = pick accuracy of the MAP adapter
+  fitted on all 32,768 pool labels (same likelihood and prior as BitCut).
+- Target = base + half the oracle gain. Calls-to-target = first checkpoint
+  (16 x sqrt(2)^j) at or above it.
+
+## Learners
+
+Identical code to Phase 1b. bitcut and passive: M = 1,024, 10 MH moves,
+budget 2,048 calls. grpo_sub and es_sub: budget 4,096 calls, grids as in
+Phase 1, tuned per K on seeds 100 and 101 against the validation split.
+placebo = tuned grpo_sub with shuffled rewards. Test learner seeds 0 to 4.
+grpo_full has no counterpart here (there is no full-feature space) and is
+dropped.
+
+## Criteria (median over the 5 seeds, per K)
+
+- Gate: oracle minus base pick accuracy >= 2 points. If the gate fails at a
+  K, P1 and P2 are "no signal to learn" at that K, not a pass or fail.
+- P1: the better of tuned grpo_sub and es_sub needs >= 5x BitCut's calls to
+  target (not reached counts as 4,096, so the ratio is a lower bound).
+- P2: passive needs >= 1.5x BitCut's calls to target.
+- P3: placebo's median change in pick accuracy at its final checkpoint is
+  at most +0.5 points.
+- P4: BitCut's median amplification at its final checkpoint is above 1.
+
+## Transfer test T (secondary)
+
+The final BitCut posterior mean at K = 32, seed 0, mapped to model units, is
+loaded into the real model and GSM8K test accuracy is measured with ordinary
+greedy decoding (no sampling, no re-ranking). Pass: higher than the base
+model's greedy accuracy at alpha = 1, one-sided exact McNemar p < 0.05.
+alpha = 0.5 and 2 and the oracle adapter are reported too, without a
+criterion. This checks whether the first-order picture carries over to the
+model's own generations; P1 to P4 do not depend on it.
+
+## Honest limits stated up front
+
+- The 8 answers per prompt are fixed after sampling, so learners re-rank a
+  fixed set instead of generating new answers. GRPO here is GRPO on that
+  fixed set, not full online GRPO on the model.
+- Verifier labels are computed once and looked up; a "call" is counting a
+  label a real verifier would have produced.
+- One basis seed and one model. A different model or task could differ.
