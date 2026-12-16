@@ -29,7 +29,7 @@ def fmt(x):
     return "not reached" if x == INF else f"{x:.0f}"
 
 
-def main(path=OUT / "runs.csv"):
+def main(path=OUT / "runs.csv", p3_rule="max"):
     runs = load(path)
     worlds = sorted({(k, K) for k, K, _, _ in runs}, key=lambda t: (t[0] != "compressible", t[0], t[1]))
     seeds = sorted({s for *_, s in runs})
@@ -69,7 +69,16 @@ def main(path=OUT / "runs.csv"):
     lookup_end = [runs["lookup", 8, L, s][-1]["greedy"] for L in LEARNERS for s in seeds]
     placebo_gain = [r["greedy"] - r["base_greedy"] for (k, K, L, s), rows in runs.items()
                     if L == "placebo" for r in rows]
-    p3 = max(lookup_end) < 0.155 and max(placebo_gain) <= 0.03
+    if p3_rule == "median":  # Phase 1b wording
+        med_gain = {}
+        for (k, K, L, s), rows in runs.items():
+            if L == "placebo":
+                med_gain.setdefault((k, K), []).append(rows[-1]["greedy"] - rows[-1]["base_greedy"])
+        worst = max(float(np.median(v)) for v in med_gain.values())
+        print(f"Phase 1b P3: largest per-world median placebo change at end {worst*100:+.1f} points")
+        p3 = max(lookup_end) < 0.155 and worst <= 0.03
+    else:
+        p3 = max(lookup_end) < 0.155 and max(placebo_gain) <= 0.03
     amps = {}
     for K in comp:
         a = []
@@ -96,4 +105,5 @@ def main(path=OUT / "runs.csv"):
 
 
 if __name__ == "__main__":
-    main(*(Path(a) for a in sys.argv[1:]))
+    args = sys.argv[1:]
+    main(Path(args[0]) if args else OUT / "runs.csv", *(args[1:2]))

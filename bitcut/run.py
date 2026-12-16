@@ -122,6 +122,23 @@ def main(procs):
     _write(OUT / "runs.csv", [r for res in results for r in res])
 
 
+def main_1b(procs):
+    """Phase 1b: pre-registered re-test, see PREREGISTRATION.md."""
+    best = json.loads((OUT / "tuned.json").read_text())
+    big = dict(M=1024, mh_steps=10, budget=2048)
+    jobs = []
+    for kind, K in WORLDS:
+        for s in (10, 11, 12, 13, 14):
+            jobs += [(kind, K, "bitcut", s, big), (kind, K, "passive", s, big)]
+            for name in ("grpo_sub", "grpo_full", "es_sub"):
+                jobs.append((kind, K, name, s, best[f"{name}/{K}"]))
+            jobs.append((kind, K, "placebo", s, best[f"grpo_sub/{K}"]))
+    jobs.sort(key=lambda j: (j[2] not in ("bitcut", "passive"), -j[1]))
+    with Pool(procs) as pool:
+        results = pool.map(run_one, jobs, chunksize=1)
+    _write(OUT / "runs_1b.csv", [r for res in results for r in res])
+
+
 if __name__ == "__main__":
     procs = int(os.environ.get("PROCS", os.cpu_count()))
-    {"tune": tune, "main": main}[sys.argv[1]](procs)
+    {"tune": tune, "main": main, "main_1b": main_1b}[sys.argv[1]](procs)
