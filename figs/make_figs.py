@@ -135,6 +135,39 @@ def fig_lastask():
     save(fig, "fig_lastask")
 
 
+def fig_p4(d4):
+    """Phase 4: per-seed calls to 90% at 4-call resolution; faint lines are the Phase 1b sqrt(2) grid."""
+    fig, ax = plt.subplots(figsize=(3.45, 2.35))
+    Ks = [8, 16, 32]
+    grid = sorted({int(round(16 * 2 ** (j / 2))) for j in range(9)})
+    for g in grid:
+        ax.axhline(g, color=TEXT2, lw=0.4, alpha=0.35, zorder=0)
+    for i, K in enumerate(Ks):
+        meds = {}
+        for o, L in ((-0.15, "bitcut"), (0.15, "passive")):
+            _, per = calls_to(d4, L, K)
+            jit = np.linspace(-0.05, 0.05, len(per))
+            ax.plot(i + o + jit, per, "o", ms=3.6, color=SERIES[L], mec="white", mew=0.5, alpha=0.9)
+            meds[L] = np.median(per)
+            ax.plot([i + o - 0.1, i + o + 0.1], [meds[L]] * 2, color=SERIES[L], lw=2.0)
+        ax.text(i, 470, f"{meds['passive'] / meds['bitcut']:.2f}\u00d7", ha="center", fontsize=7, color=TEXT)
+    ax.plot([], [], "o", color=SERIES["bitcut"], label=LABEL["bitcut"])
+    ax.plot([], [], "o", color=SERIES["passive"], label=LABEL["passive"])
+    ax.set_yscale("log", base=2)
+    ax.set_yticks([16, 32, 64, 128, 256])
+    ax.set_yticklabels(["16", "32", "64", "128", "256"])
+    ax.set_ylim(20, 640)
+    ax.grid(False)
+    ax.set_xticks(range(3))
+    ax.set_xticklabels([f"K={k}" for k in Ks])
+    ax.set_ylabel("calls to 90% per seed (log)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False,
+              fontsize=6.5, handletextpad=0.2)
+    ax.text(0.99, 0.02, "bars: medians; faint lines: Phase 1b checkpoints", transform=ax.transAxes,
+            ha="right", va="bottom", fontsize=6, color=TEXT2)
+    save(fig, "fig_p4_calls")
+
+
 if __name__ == "__main__":
     d1 = pd.read_csv("results/runs.csv")
     d1b = pd.read_csv("results/runs_1b.csv")
@@ -142,4 +175,5 @@ if __name__ == "__main__":
     fig_calls(d1b)
     fig_collapse(d1, d1b)
     fig_lastask()
+    fig_p4(pd.read_csv("results/runs_4.csv"))
     print("ok")
