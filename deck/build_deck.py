@@ -3,7 +3,9 @@
 Every number on a slide is read from committed files at build time:
   README.md results table (LastAsk), results/report_1b.txt, results/runs.csv,
   results/runs_1b.csv (BitCut toy world), results/phase2/report.txt and
-  results/phase2/transfer.json (Phase 2), RESULTS.md (label count).
+  results/phase2/transfer.json (Phase 2), RESULTS.md (label count),
+  results/report_4.txt (Phase 4), results/phase3/report.txt (Phase 3),
+  video/README.md (video length), docs/index.html (Hugging Face model figure).
 The script asserts each LastAsk figure appears in README.md.
 
 Fonts: Inter and Inter Display (SIL OFL 1.1), subset and inlined as WOFF2 when
@@ -111,6 +113,31 @@ def phase2():
                 LABELS=labels, P2CHIPS="".join(chips))
 
 
+def phase4():
+    txt = (ROOT / "results/report_4.txt").read_text()
+    rows, ratios = [], []
+    for K, bc, pa, r, v in re.findall(r"K=(\d+): BitCut \[[^\]]*\] median (\d+); passive \[[^\]]*\] median (\d+); ratio ([\d.]+)x (\w+)", txt):
+        assert v == "PASS"
+        ratios.append(float(r))
+        rows.append(f'<tr class="rv"><td><span class="k">K = {K}</span></td><td><span class="n hot">{bc}</span></td>'
+                    f'<td><span class="n dim">{pa}</span></td><td><span class="n">{r}×</span></td></tr>')
+    assert len(rows) == 3 and "P2: PASS" in txt
+    return dict(P4ROWS="".join(rows), P4LO=f"{min(ratios):.2f}", P4HI=f"{max(ratios):.2f}")
+
+
+def phase3():
+    txt = (ROOT / "results/phase3/report.txt").read_text()
+    m = re.search(r"K=8:\s+base pick ([\d.]+), oracle ([\d.]+), change (-?[\d.]+) points, signal gate (\w+)", txt)
+    assert m and m.group(4) == "FAIL"
+    return dict(P3K8=f"{float(m.group(2))*100:.1f}", P3BASE=f"{float(m.group(1))*100:.1f}")
+
+
+def links():
+    vid = re.search(r"\((\d+:\d\d), 1080p\)", (ROOT / "video/README.md").read_text()).group(1)
+    hf = re.search(r"([\d.]+) of 16 questions at ([\d.]+)%", (ROOT / "docs/index.html").read_text())
+    return dict(VIDEO_LEN=vid, HF_Q=hf.group(1), HF_ACC=hf.group(2))
+
+
 def bars(calls16):
     lo, hi = math.log2(16), math.log2(4096)
     w = lambda c: f"{(math.log2(c) - lo) / (hi - lo) * 100:.1f}%"
@@ -133,6 +160,10 @@ def main():
     assert crossing(k16)[0] == calls[16]["bitcut"]
     v = dict(lastask())
     v.update(phase2())
+    v.update(phase4())
+    v.update(phase3())
+    v.update(links())
+    assert v['P3BASE'] == v['BASE8']
     v.update(BC16=f"{calls[16]['bitcut']}", RLO=f"{min(ratios.values()):.0f}", RHI=f"{max(ratios.values()):.0f}",
              P2LO=f"{min(p2r):.1f}", P2HI=f"{max(p2r):.1f}", AMP=f"{min(amps):.1f}–{max(amps):.1f}",
              RUN1=f"{run1:.1f}", BARS=bars(calls[16]))
@@ -147,7 +178,7 @@ def main():
     html = html.replace("/*FONTS*/", font_css(visible))
     (DECK / "index.html").write_text(html)
     print("wrote", DECK / "index.html", f"{len(html)/1024:.0f} KB")
-    print({k: val for k, val in v.items() if k not in ("BARS", "BOXES", "P2CHIPS")})
+    print({k: val for k, val in v.items() if k not in ("BARS", "BOXES", "P2CHIPS", "P4ROWS")})
 
 
 if __name__ == "__main__":
