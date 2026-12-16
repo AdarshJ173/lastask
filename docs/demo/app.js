@@ -107,7 +107,7 @@ function render() {
     $("done").hidden = true;
     const f = F(model.pool[qs[ask]]);
     $("qn").textContent = `QUESTION ${n + 1}` + (lastask && !checking ? "" : " OF 16");
-    $("qt").textContent = `Did you like ${f.title}?`;
+    $("qt").textContent = `Did you like ${f.title}${f.title.endsWith("?") ? "" : "?"}`;
     $("ans").hidden = false;
     if (cur !== null) {
       const r = rs.find(r => r.c === cur), t = F(model.candidates[cur]);
