@@ -1,3 +1,32 @@
+# LastAsk and BitCut
+
+Two experiments about the same question: **how little feedback does a
+model really need?**
+
+- **LastAsk** (below, unchanged from the original prototype): stop asking a
+  person for ratings once their remaining answers provably cannot change
+  the decision. Exact receipt, MovieLens study, honest weak spot (simple
+  pruning nearly matches it).
+- **BitCut** (`bitcut/`): post-training with no backprop. Keep a Bayesian
+  particle posterior over a tiny adapter, ask the verifier only the
+  checks with the most expected information, and count every bit paid in.
+  Phase 1 is a toy-world kill test with criteria written down
+  ([PREREGISTRATION.md](PREREGISTRATION.md)) before any learner ran.
+  Outcome: **fails as pre-registered**, with a large real effect at
+  K = 8 and 16 and a collapse at K = 32 that 4x more particles fixes
+  post hoc. Full write-up: [RESULTS.md](RESULTS.md).
+
+Run BitCut Phase 1 (NumPy only, about 7 minutes on 4 CPU cores):
+
+    python -m unittest discover -s tests -t .
+    python -m bitcut.run tune
+    python -m bitcut.run main
+    python -m bitcut.report
+
+Research prototype. No claim of priority.
+
+---
+
 # LastAsk: learning when to stop asking
 
 **Research prototype, not a claim of priority.** LastAsk separates two questions: can we prove that further feedback cannot change a particular model's binary decision, and can we train a useful model to reach that point sooner? The first has an exact answer for this model family. The second has mixed empirical evidence.

@@ -1,0 +1,71 @@
+# BitCut Phase 1 results (CPU, toy world)
+
+**Verdict: the pre-registered test fails as written (all four criteria).**
+The reasons are specific, and two of them point at a real effect, so read
+past the verdict. Raw numbers: `results/runs.csv`, scored by
+`python -m bitcut.report` into `results/report.txt`.
+
+## What was pre-registered and what happened
+
+Median verifier calls to reach 90% held-out greedy accuracy, 5 test seeds,
+4,096-call budget ("not reached" = fewer than 3 of 5 seeds got there).
+
+| Rule | BitCut | Passive Bayes | GRPO (subspace, tuned) | GRPO (full) | ES (subspace, tuned) |
+|---|---|---|---|---|---|
+| K=4 | 23 | 64 | 1,456 | not reached | 2,048 |
+| K=8 | 45 | 128 | not reached | not reached | not reached |
+| K=16 | 128 | 256 | not reached | not reached | not reached |
+| K=32 | **not reached (stalls ~60%)** | not reached | not reached | not reached | not reached |
+
+| Criterion | Result | Why |
+|---|---|---|
+| P1: at every K >= 8, >= 3x fewer calls than GRPO and >= 2x fewer than ES | FAIL | Passes hugely at K=8 (91x lower bound) and K=16 (32x), fails at K=32 |
+| P2: >= 1.5x fewer calls than passive Bayes | FAIL | 2.84x at K=8, 2.00x at K=16, fails at K=32 |
+| P3: lookup stays at chance, placebo never gains > 3 points | FAIL | Lookup is at chance for all learners (best 14.7%). The placebo's mean change is -6.3 points, but a zero-information random walk drifted up by up to +48 points on a few low-K seeds. I wrote "never" (a max over 510 checkpoints) where a median belonged |
+| P4: amplification > 1 at BitCut's 90% point | FAIL | 2.5 to 2.8 at K=8 and 16, undefined at K=32 |
+
+**K=32 failure is particle collapse**, the failure mode named in advance:
+with 256 particles and 3 MH moves the cloud agrees with itself too early,
+the stop rule fires (no check looks worth 0.01 bits), and accuracy sits
+near 60%. The stop rule is a Bayesian receipt, not a proof, and here it
+was confidently wrong.
+
+## Exploratory follow-ups (post hoc, do not count)
+
+- **E1, more particles** (`results/explore_particles.csv`): 1,024
+  particles and 10 MH moves. Every seed reaches 90%. Median calls:
+  K=8 45 (passive 128), K=16 91 (passive 128), K=32 181 (passive 362).
+  Under the original criteria this would pass P1 everywhere, pass P2 at
+  K=8 and 32, and miss P2 at K=16 (1.4x).
+- **E2, wider baseline grid** (`results/explore_grid.csv`): learning rate
+  up to 3, bigger batches and populations. Best settings stayed at lr 0.3;
+  ES now reaches 90% at K=8 in a median 2,912 calls, GRPO still does not,
+  and neither reaches it at K=16 or 32. The pre-registered grid was not
+  cheating the baselines.
+
+## What this actually shows
+
+1. **Most of the gain is Bayesian inference in a small subspace, not
+   "bit-cutting".** Passive Bayes (random checks, same posterior) is
+   already 10x to 30x better than tuned GRPO and ES. Choosing checks by
+   expected information adds a further 1.4x to 2.8x.
+2. **It costs forward compute.** At K=16 BitCut used tens of thousands of
+   times more forward work than GRPO in this toy (rough count). On a real LLM each particle
+   is a forward pass, so this only pays when verifier calls (people, slow
+   provers, robots) cost far more than GPU time.
+3. **The toy is generous.** Subspace learners are handed the exact basis
+   that contains the rule, and the likelihood family matches the world.
+   In the misspecified world (30% of the rule outside the basis) every
+   learner tops out near 75%, BitCut included.
+4. **Shuffled-reward placebos are not zero-risk controls.** With Adam at
+   a high learning rate they random-walk, and in 4 to 8 dimensions a random
+   walk sometimes lands near the rule. This is a small, clean
+   demonstration of how "random reward helped" results can appear.
+
+## What it would take to count
+
+Pre-register Phase 1b before running it: 1,024 particles, 10 MH moves,
+P3 rewritten as "placebo's median change <= +3 points", same seeds
+policy with new test seeds 10 to 14. Then Phase 2 on a real small model
+(Qwen2.5-0.5B, d = 16 to 32 adapter basis, Countdown), where the open
+question is whether a good low-dimensional basis exists at all.
