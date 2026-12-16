@@ -1,3 +1,119 @@
+# BitCut results
+
+## Phase 2: a real model (Qwen2.5-0.5B-Instruct on GSM8K), pre-registered
+
+**Verdict: the signal gate fails, so P1 and P2 are "no signal to learn";
+P3 passes; P4 fails; the transfer test T fails badly.** This is a
+negative result, kept here in full. Design and thresholds:
+`PREREGISTRATION.md` (Phase 2 section). Raw outputs: `results/phase2/`.
+
+### Set-up in one paragraph
+
+For every GSM8K problem (5,927 train-split prompts used as the pool and
+validation, 1,319 test) the base model sampled 8 answers at temperature 1
+(47,416 answers, mean 295 tokens). A K-dimensional adapter lives on the
+MLP down-projections, spanned by a fixed random basis (seed 1234). Each
+answer gets a feature vector: the gradient of its mean log-probability
+along that basis. A learner sees only these features and buys correctness
+labels ("verifier calls"); it is scored by **pick accuracy**: re-rank each
+test prompt's 8 answers by the adapted log-probability and check whether
+the top one is correct. Run on one RTX 4090 (RunPod community, $0.34/h).
+
+### The ceiling: there was nothing to learn in this subspace
+
+| Quantity (GSM8K test, 1,319 problems) | Accuracy |
+|---|---|
+| One sampled answer at T = 1 | 35.5% |
+| Greedy decoding, base model | 46.2% (610/1,319) |
+| Pick among 8 by base log-prob (no adapter) | 47.9% |
+| Pick, adapter fit on **all** 32,768 labels, K = 8 | 47.8% |
+| Pick, adapter fit on all labels, K = 32 | 47.3% |
+| At least one of the 8 answers is correct | 71.3% |
+
+The pre-registered gate needed the all-label adapter to beat the base
+pick by at least 2 points. It loses by 0.1 to 0.6 points at both K, so
+**no learner could pass P1 or P2 here, and none is claimed.**
+
+Post-hoc check (`phase2/diagnose.py`, **not pre-registered**): even
+in-sample on the pool, the all-label adapter does not beat the base pick
+(62.2% vs 61.9% to 62.3%, for K = 8, 32, 64 and prior scale 3 or 30), and
+within-prompt AUC barely moves (0.649 vs 0.649 to 0.650). A random
+first-order subspace of the down-projections carries essentially no
+correctness signal beyond the base log-probability.
+
+### What the learners did (median of 5 seeds, `results/phase2/report.txt`)
+
+| Final test pick accuracy | K = 8 | K = 32 |
+|---|---|---|
+| Base pick (no adapter) | 47.9% | 47.9% |
+| BitCut (active Bayes) | 41.4% (stopped at 347 calls) | 37.2% (stopped at 1,715 calls) |
+| Passive Bayes | 44.7% | 43.7% |
+| GRPO, subspace, tuned | 44.5% | 44.4% |
+| ES, subspace, tuned | 45.6% | 42.7% |
+| Shuffled-reward placebo | 42.5% | 43.1% |
+
+Every learner ends **below** the base model. On a problem with no signal,
+every update is fitting noise.
+
+- **P3 (placebo learns nothing): PASS.** The placebo's median change is
+  -5.5 points (K = 8) and -4.8 points (K = 32), under the +0.5 threshold.
+- **P4 (amplification > 1): FAIL.** BitCut's amplification is -0.76
+  (K = 8) and -3.80 (K = 32): it made the model worse.
+- Bayesian learners start far below the base (about 36% after 16
+  labels): with few labels the posterior mean is a random direction.
+
+### Transfer test T: the adapter inside the real model (`transfer.json`)
+
+The K = 32 BitCut posterior mean (seed 0) and the all-label adapter were
+written into the model's weights and decoded greedily on all 1,319 test
+problems, scored against the base with a one-sided exact McNemar test.
+
+| Adapter | Greedy accuracy | Gained / lost vs base | p |
+|---|---|---|---|
+| None (base) | 46.2% | | |
+| All-label adapter (norm 6) | 35.6% | +93 / -233 | 1.0 |
+| BitCut, scale 0.5 (norm 69) | 2.2% | +14 / -595 | 1.0 |
+| BitCut, scale 1 (norm 138) | 1.5% | +12 / -602 | 1.0 |
+| BitCut, scale 2 (norm 277) | 1.3% | +9 / -602 | 1.0 |
+
+**T fails.** In model units the BitCut posterior mean is about 23 times
+larger than the all-label adapter, and it breaks generation. Even the
+all-label adapter, which only re-ranks answers on the pool, costs 10.6
+points of greedy accuracy: a re-ranking signal is not a decoding signal.
+
+### What Phase 2 teaches
+
+1. **The bottleneck moved.** Phase 1 asked whether a Bayesian learner
+   could find the right point in a subspace quickly. Phase 2 shows the
+   harder question comes first: finding a subspace that carries signal at
+   all. A random first-order basis of 8 to 64 directions did not.
+   Candidates for a Phase 3: bases from gradient PCA on labelled answers,
+   learned low-rank bases, or features from the model's own hidden states.
+2. **BitCut has a failure mode we did not foresee.** When nothing in the
+   features predicts the label (bits per call stayed near 0.9 of a coin
+   flip), the posterior mean drifts to a large norm, and the stop rule
+   still fires. A norm guard or shrinkage toward zero, plus a check that
+   the oracle beats the base before trusting any adapter, belong in the
+   method.
+3. **The Phase 1b claim stands only for the toy world** where the
+   subspace is known to contain the answer.
+
+### Reproduce
+
+On a GPU (versions in `phase2/requirements-gpu.txt`, about an hour on
+an RTX 4090): `python phase2/gpu.py gen` then `python phase2/gpu.py feats`,
+which writes `results/phase2/feats.npz` (about 12 MB). On CPU:
+`python -m bitcut.phase2_run oracle`, `tune`, `main` and `report`. For
+the transfer test: `python phase2/make_theta.py`, then on the GPU
+`python phase2/gpu.py evalt results/phase2/theta_evalt.json`. Finally
+`python phase2/summarize.py` writes the committed summaries.
+`feats.npz` and the full per-checkpoint `runs.csv` are regenerated, not
+committed. Committed here: the aggregated curves (`curves.csv`), each
+run's final numbers (`final.csv`), the report, the transfer test, the
+post-hoc diagnostics and the exact environment.
+
+---
+
 # BitCut Phase 1 results (CPU, toy world)
 
 ## Latest: Phase 1b re-test (pre-registered, new seeds 10 to 14)
