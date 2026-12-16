@@ -30,6 +30,7 @@ Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for c
 - [phase2/gpu.py](https://github.com/AdarshJ173/lastask/blob/main/phase2/gpu.py): Qwen2.5-0.5B-Instruct sampling, verifier, gradient features and transfer test on GSM8K.
 - [results/phase2/](https://github.com/AdarshJ173/lastask/tree/main/results/phase2): Phase 2 report, learning curves, transfer test, post-hoc diagnostics and the exact GPU environment.
 - [CITATION.cff](https://github.com/AdarshJ173/lastask/blob/main/CITATION.cff): how to cite.
+- [Hugging Face model AAJ007/lastask-movielens-1m](https://huggingface.co/AAJ007/lastask-movielens-1m): the trained seed-0 LastAsk network for MovieLens 1M (lambda 0.1), the same one the live demo runs.
 - [Hugging Face dataset AAJ007/lastask-bitcut-results](https://huggingface.co/datasets/AAJ007/lastask-bitcut-results): result tables for LastAsk and BitCut Phases 1, 1b and 2 (MovieLens ratings not redistributed).
 - [Hugging Face model AAJ007/bitcut-qwen2.5-0.5b-gsm8k-adapters](https://huggingface.co/AAJ007/bitcut-qwen2.5-0.5b-gsm8k-adapters): the Phase 2 all-label adapters, research artifacts from a failed test, not for use.
 - [Hugging Face Space AAJ007/lastask-demo](https://huggingface.co/spaces/AAJ007/lastask-demo): the LastAsk stopping rule in the browser.
