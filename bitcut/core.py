@@ -68,6 +68,25 @@ class Posterior:
         qbar = q @ w                                    # (n, A)
         return h2(qbar) - h2(q) @ w, qbar
 
+    def epig(self, G, B, Gt, Bt):
+        """Expected predictive information gain (bits) of checking each
+        (prompt, answer) about which answer is right on target prompts
+        (Gt, Bt), averaged over targets. Targets are unlabelled pool prompts."""
+        w = self.weights()
+        q = self.q(G, B, self.theta).reshape(-1, self.M)            # (C, M) pass prob
+        s = Bt[:, :, None] + np.einsum("tak,mk->tam", Gt, self.theta)
+        s = s - s.max(1, keepdims=True); P = np.exp(s); P /= P.sum(1, keepdims=True)  # (T, A, M)
+        Pw = P * w                                                 # weight once
+        py1 = q @ w                                                # (C,)
+        pstar = Pw.sum(2)                                          # (T, A)
+        J1 = np.einsum("cm,tam->cta", q, Pw)                       # P(y=1, y*=j)
+        J0 = pstar[None] - J1                                      # P(y=0, y*=j)
+        def term(J, py):
+            J = np.clip(J, 1e-15, None)
+            return (J * np.log2(J / (np.clip(py, 1e-15, None)[:, None, None] * np.clip(pstar, 1e-15, None)[None]))).sum(2)
+        I = term(J1, py1) + term(J0, 1 - py1)                       # (C, T)
+        return I.mean(1).reshape(G.shape[0], G.shape[1]), (q @ w).reshape(G.shape[0], G.shape[1])
+
     def predictive(self, G, B, a):
         """Posterior predictive P(pass) for answer a of each prompt."""
         q = self.q(G, B, self.theta)
@@ -119,8 +138,9 @@ class BitCut:
 
     name = "bitcut"
 
-    def __init__(self, world, seed=0, M=256, n_cand=128, stop_bits=0.01, active=True, mh_steps=3):
-        self.world, self.active = world, active
+    def __init__(self, world, seed=0, M=256, n_cand=128, stop_bits=0.01, active=True, mh_steps=3,
+                 acq="bald", n_target=64):
+        self.world, self.active, self.acq, self.n_target = world, active, acq, n_target
         self.post = Posterior(world.K, M=M, seed=seed, mh_steps=mh_steps)
         self.rng = np.random.default_rng(seed + 7_000)
         self.n_cand, self.stop_bits = n_cand, stop_bits
@@ -137,8 +157,11 @@ class BitCut:
         G, B = self.Gpool[idx], self.Bpool[idx]
         if self.active:
             info, qbar = self.post.bald(G, B)
+            best = float(info.max())                               # stop rule stays BALD
+            if self.acq == "epig":
+                t = self.rng.choice(len(self.Gpool), self.n_target, replace=False)
+                info, _ = self.post.epig(G, B, self.Gpool[t], self.Bpool[t])
             i, a = np.unravel_index(np.argmax(info), info.shape)
-            best = float(info[i, a])
             if best < self.stop_bits:
                 self.stopped = True
                 self.receipts.append(dict(calls=self.calls, best_bits=best))
