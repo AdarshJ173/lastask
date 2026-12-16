@@ -210,3 +210,66 @@ model's own generations; P1 to P4 do not depend on it.
 - Verifier labels are computed once and looked up; a "call" is counting a
   label a real verifier would have produced.
 - One basis seed and one model. A different model or task could differ.
+
+---
+
+# Phase 3: adapter directions built from labelled data (pre-registered)
+
+Written and committed on 2026-12-16 before any Phase 3 GPU step or learner
+runs. Phase 2 failed its signal gate: a random first-order slice of the
+MLP down-projections held no correctness signal. Phase 3 changes one
+thing, the basis, and re-runs the same gate and, only if it passes, the
+same learners and criteria.
+
+## What changes (phase2/gpu.py `dirs`, `feats` with BASIS=data)
+
+- Direction split: the 512 validation prompts (train rows 4,096 to 4,607)
+  and their 8 sampled answers each. No pool or test label is used to build
+  the basis.
+- For each decoder layer l, accumulate the contrast gradient
+  D_l = sum over validation prompts with at least one correct and one wrong
+  answer of [mean over correct answers of grad_W meanlogp(a | x) minus mean
+  over wrong answers of grad_W meanlogp(a | x)], where W is that layer's
+  MLP down-projection weight.
+- Take the top 64 singular triplets (s_lk, u_lk, v_lk) of each D_l.
+  Direction k is the same rank-one component k in every layer, weighted by
+  s_lk / max_l s_l1. The adapter is
+  down_proj_l(x) += sum_k theta_k (s_lk / max_l s_l1) (x . v_lk) u_lk,
+  with theta shared by all layers, exactly the Phase 2 form with a new
+  basis. K in {8, 32} are the first 8 and 32 directions.
+- The samples are regenerated with the Phase 2 settings (seed 0, T = 1,
+  8 per prompt, 400 new tokens), so base numbers are recomputed, not copied.
+- The validation split is still used to tune the baselines, now in a basis
+  fitted to its labels. This can only flatter the tuned baselines' choices,
+  not BitCut, which is not tuned.
+
+## Order of operations and stop rule
+
+1. `gen`, `dirs`, `feats`, then `bitcut.phase2_run oracle` (the signal
+   gate). If the gate fails at both K, stop there: no learners and no
+   transfer test are run, and the result is "no signal in the data-built
+   basis". This keeps the GPU spend to what the gate needs.
+2. If the gate passes at either K, run `tune`, `main`, `report` and the
+   transfer test exactly as in Phase 2. P1 and P2 are scored only at a K
+   whose gate passed.
+
+## Criteria
+
+Unchanged from Phase 2: gate (oracle minus base pick accuracy >= 2 points
+on the 1,319 test prompts), P1 (>= 5x vs the better tuned baseline), P2
+(>= 1.5x vs passive), P3 (placebo median change <= +0.5 points), P4
+(BitCut amplification > 1), T (BitCut K = 32 seed 0 posterior mean in the
+weights beats base greedy accuracy, one-sided exact McNemar p < 0.05).
+
+Reported without a criterion: the in-sample pool gate and within-prompt
+AUC (as in phase2/diagnose.py), and, if T runs, the BitCut adapter
+rescaled to the all-label adapter's norm (a norm-guard diagnostic; it uses
+pool labels, so it is not a learner).
+
+## Honest limits stated up front
+
+- The basis is first-order: features are gradients at theta = 0, so even a
+  passing gate measures re-ranking of fixed samples, not generation.
+- 512 prompts is a small direction split; a fail could mean too little data
+  for directions rather than no signal anywhere.
+- One model, one task, one seed for sampling.
