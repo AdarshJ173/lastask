@@ -1,32 +1,89 @@
-# LastAsk and BitCut
+# LastAsk & BitCut: how little feedback does a model need?
 
-Two experiments about the same question: **how little feedback does a
-model really need?**
+**Open research, pre-registered, failures included.** People, provers and
+lab tests are now the slow, expensive part of adapting a model. This
+repository counts that feedback in bits and asks two questions:
 
-- **LastAsk** (below, unchanged from the original prototype): stop asking a
-  person for ratings once their remaining answers provably cannot change
-  the decision. Exact receipt, MovieLens study, honest weak spot (simple
-  pruning nearly matches it).
-- **BitCut** (`bitcut/`): post-training with no backprop. Keep a Bayesian
-  particle posterior over a tiny adapter, ask the verifier only the
-  checks with the most expected information, and count every bit paid in.
-  Phase 1 is a toy-world kill test with criteria written down
-  ([PREREGISTRATION.md](PREREGISTRATION.md)) before any learner ran.
-  Phase 1 failed as written (particle collapse at K = 32). The
-  pre-registered re-test on new seeds passed 3 of 4 criteria: 23x to 91x
-  fewer verifier calls than tuned GRPO and ES, but active query choice
-  adds only 1.4x to 2x over a passive Bayesian learner. Full write-up:
-  [RESULTS.md](RESULTS.md).
+- **LastAsk**: when can we *prove* that the next yes-or-no answer cannot
+  change a decision? An exact, necessary-and-sufficient stopping receipt
+  for any decision that adds up binary answers, plus a training term that
+  makes the receipt shorter.
+- **BitCut**: can a frozen model be adapted from single yes-or-no verifier
+  checks, with no backpropagation through the learner, by keeping an exact
+  Bayesian posterior over a tiny adapter and asking only the most
+  informative checks?
 
-Run BitCut Phase 1 (NumPy only, about 7 minutes on 4 CPU cores; Phase 1b
-`python -m bitcut.run main_1b` takes about 35):
+[Project page](https://adarshj173.github.io/lastask/) ·
+[Paper (HTML)](https://adarshj173.github.io/lastask/paper/) ·
+[Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf) ·
+[Pre-registration](PREREGISTRATION.md) ·
+[Full results](RESULTS.md) ·
+[Cite](CITATION.cff)
 
+## Results at a glance
+
+| Experiment | Result | Verdict |
+|---|---|---|
+| LastAsk, MovieLens 100K / 1M (41,904 episodes per variant) | 50.3% / 44.8% fewer rating requests than the same network with exact stopping, for −0.18 / −0.21 accuracy points; 0 early answers differ from the full-information answer | Receipt exact; learned objective only slightly ahead of top-8 pruning |
+| BitCut Phase 1, toy world (pre-registered) | Particle collapse at K = 32 with 256 particles | **Failed** all 4 criteria as written |
+| BitCut Phase 1b, toy world, unseen seeds (pre-registered) | 23× to 91× fewer verifier calls to 90% accuracy than tuned GRPO and ES; active query choice adds only 1.4× to 2× over passive Bayes | **3 of 4 passed**; active choice (P2) failed |
+| BitCut Phase 2, Qwen2.5-0.5B-Instruct on GSM8K (pre-registered) | An adapter in a random 8 or 32-direction slice of the MLP weights, fit on all 32,768 labels, re-ranks no better than the base model (47.3–47.8% vs 47.9%); every learner ends below the base; BitCut's adapter in the weights cuts greedy accuracy from 46.2% to 1.5% | **Failed**: signal gate, P4 and transfer test fail; placebo control (P3) passes |
+
+**What the evidence supports.** The exact receipt is solid and cheap to
+audit. Bayesian inference over a small adapter is far more call-efficient
+than policy gradients *when the subspace is known to contain a better
+model*. On a real model, a random subspace did not, so the open problem is
+finding a subspace that carries signal; and BitCut needs a guard against
+drifting to large adapters when its features predict nothing. Every one
+of these claims, and every failure, is in [RESULTS.md](RESULTS.md) with
+the raw numbers.
+
+![Phase 1b learning curves: BitCut and passive Bayes reach 90% within a few hundred verifier calls; tuned GRPO and ES do not](figs/out/fig_p1b_curves.png)
+
+![Phase 2 on Qwen2.5-0.5B: every learner ends below the base model](figs/out/fig_p2_curves.png)
+
+## Quickstart
+
+    git clone https://github.com/AdarshJ173/lastask && cd lastask
+    pip install -r requirements.txt        # NumPy only for the CPU experiments
     python -m unittest discover -s tests -t .
-    python -m bitcut.run tune
-    python -m bitcut.run main
-    python -m bitcut.report
+    python -m bitcut.run tune && python -m bitcut.run main && python -m bitcut.report   # Phase 1, ~7 min on 4 cores
+    python -m bitcut.run main_1b                                                         # Phase 1b, ~35 min
+    python figs/make_figs.py && python figs/phase2_figs.py                               # every figure from committed results
 
-Research prototype. No claim of priority.
+Phase 2 needs one GPU for sampling, features and the transfer test
+(`phase2/gpu.py`, versions in `phase2/requirements-gpu.txt`); the steps
+are in [RESULTS.md](RESULTS.md#reproduce). The LastAsk prototype below
+runs on the Python standard library.
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `lastask.py`, `demo.py`, `study.py`, `reuse.py` | LastAsk receipt checker, demo and MovieLens study (original prototype, below) |
+| `bitcut/` | Particle posterior, BALD query choice, GRPO, ES and placebo baselines, toy world and Phase 2 runner (NumPy) |
+| `phase2/` | GPU side of Phase 2: Qwen2.5-0.5B sampling, gradient features, transfer test; summaries and post-hoc diagnostics |
+| `results/` | Raw per-run results for Phases 1 and 1b; aggregated Phase 2 results and exact environment |
+| `PREREGISTRATION.md` | Criteria for Phases 1, 1b and 2, committed before each run |
+| `paper/`, `figs/` | Paper source and build script; figure scripts and rendered figures |
+| `docs/` | The GitHub Pages site: project page, web paper, PDF, `llms.txt` |
+| `deck/` | The slide deck source (one offline HTML file) |
+
+## Cite
+
+    @techreport{lastask2026,
+      title  = {Counting the Bits: An Exact Stopping Receipt for Binary Feedback
+                and a Pre-registered Test of Bayesian Subspace Post-Training},
+      author = {AdarshJ173},
+      year   = {2026},
+      url    = {https://adarshj173.github.io/lastask/paper/}
+    }
+
+Code and text are MIT-licensed. MovieLens ratings are not redistributed
+and are not MIT-licensed. GSM8K is MIT; Qwen2.5-0.5B-Instruct is
+Apache-2.0. Written with the help of an AI assistant under the author's
+direction; every number is read from a committed result file. Preprint,
+not peer reviewed; no claim of priority for the stopping arithmetic.
 
 ---
 
