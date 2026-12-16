@@ -3,9 +3,10 @@
 **In one line:** LastAsk proves when more yes-or-no feedback can no longer
 change a decision (it asks 2.81 of 16 questions on MovieLens 1M with no
 answer ever changed), and BitCut learns from single verifier checks with
-23× to 91× fewer calls than tuned GRPO on a pre-registered toy world, but
-failed on a real model (Qwen2.5-0.5B, GSM8K). Every result is here,
-failures included.
+23× to 91× fewer calls than tuned GRPO on a pre-registered toy world, with
+smart question choice worth about 2× on its own, but failed on a real model
+(Qwen2.5-0.5B, GSM8K) twice, with random and with data-built adapter
+directions. Every result is here, failures included.
 
 **Open research, pre-registered, failures included.** People, provers and
 lab tests are now the slow, expensive part of adapting a model. This
@@ -47,12 +48,14 @@ On Hugging Face:
 | BitCut Phase 1b, toy world, unseen seeds (pre-registered) | 23× to 91× fewer verifier calls to 90% accuracy than tuned GRPO and ES; active query choice read as 1.4× to 2× over passive Bayes | **3 of 4 passed**; active choice (P2) failed |
 | BitCut Phase 4, toy world, new seeds 20–24 (pre-registered) | The P2 question again, scored every 4 calls instead of on a √2 grid: active choice needs 1.94× to 2.11× fewer calls than passive Bayes | **P2 passed** at every K (bar 1.5×) |
 | BitCut Phase 2, Qwen2.5-0.5B-Instruct on GSM8K (pre-registered) | An adapter in a random 8 or 32-direction slice of the MLP weights, fit on all 32,768 labels, re-ranks no better than the base model (47.3–47.8% vs 47.9%); every learner ends below the base; BitCut's adapter in the weights cuts greedy accuracy from 46.2% to 1.5% | **Failed**: signal gate, P4 and transfer test fail; placebo control (P3) passes |
+| BitCut Phase 3, Qwen2.5-0.5B-Instruct on GSM8K (pre-registered) | Same test with adapter directions built from labelled answers on 512 validation prompts: fit on all pool labels, it re-ranks test answers at 47.1% (K = 8) and 47.3% (K = 32) vs 47.9% for the base; +4.1 points on the 512 prompts that built it, so it overfits that split | **Failed** the signal gate at both K; stopped there as pre-registered |
 
 **What the evidence supports.** The exact receipt is solid and cheap to
 audit. Bayesian inference over a small adapter is far more call-efficient
 than policy gradients *when the subspace is known to contain a better
-model*. On a real model, a random subspace did not, so the open problem is
-finding a subspace that carries signal; and BitCut needs a guard against
+model*. On a real model, neither a random subspace (Phase 2) nor one built
+from 512 labelled prompts (Phase 3) did, so the open problem is finding a
+subspace that carries signal; and BitCut needs a guard against
 drifting to large adapters when its features predict nothing. Every one
 of these claims, and every failure, is in [RESULTS.md](RESULTS.md) with
 the raw numbers.
@@ -70,7 +73,7 @@ the raw numbers.
     python -m bitcut.run main_1b                                                         # Phase 1b, ~35 min
     python figs/make_figs.py && python figs/phase2_figs.py                               # every figure from committed results
 
-Phase 2 needs one GPU for sampling, features and the transfer test
+Phases 2 and 3 need one GPU for sampling, features and the transfer test
 (`phase2/gpu.py`, versions in `phase2/requirements-gpu.txt`); the steps
 are in [RESULTS.md](RESULTS.md#reproduce). The LastAsk prototype below
 runs on the Python standard library.
@@ -81,9 +84,9 @@ runs on the Python standard library.
 |---|---|
 | `lastask.py`, `demo.py`, `study.py`, `reuse.py` | LastAsk receipt checker, demo and MovieLens study (original prototype, below) |
 | `bitcut/` | Particle posterior, BALD query choice, GRPO, ES and placebo baselines, toy world and Phase 2 runner (NumPy) |
-| `phase2/` | GPU side of Phase 2: Qwen2.5-0.5B sampling, gradient features, transfer test; summaries and post-hoc diagnostics |
-| `results/` | Raw per-run results for Phases 1 and 1b; aggregated Phase 2 results and exact environment |
-| `PREREGISTRATION.md` | Criteria for Phases 1, 1b and 2, committed before each run |
+| `phase2/` | GPU side of Phases 2 and 3: Qwen2.5-0.5B sampling, gradient features, data-built directions (`dirs`), transfer test; summaries and post-hoc diagnostics |
+| `results/` | Raw per-run results for Phases 1, 1b and 4; aggregated Phase 2 and Phase 3 results and exact environment |
+| `PREREGISTRATION.md` | Criteria for Phases 1, 1b, 2, 3 and 4, committed before each run |
 | `paper/`, `figs/` | Paper source and build script; figure scripts and rendered figures |
 | `docs/` | The GitHub Pages site: project page, live demo (`docs/demo/`), web paper, PDF, `llms.txt` |
 | `webdemo/` | Exports the demo model from MovieLens 1M and checks the JavaScript port against the Python |
