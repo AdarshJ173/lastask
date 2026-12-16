@@ -273,3 +273,46 @@ pool labels, so it is not a learner).
 - 512 prompts is a small direction split; a fail could mean too little data
   for directions rather than no signal anywhere.
 - One model, one task, one seed for sampling.
+
+# Phase 4: active choice measured at fine resolution (written before running)
+
+Written 2026-12-16 after Phase 1b and after an exploratory look on seeds
+300 to 302 (`bitcut/explore4.py`, `results/explore4.csv`). The Phase 1b P2
+verdict stays FAIL as written; this phase does not change it.
+
+## Why
+
+Phase 1b measured calls to 90% only at checkpoints spaced by a factor of
+sqrt(2) (16, 23, 32, 45, 64, 91, 128, 181, 256, 362, ...). On that grid a
+ratio between two learners can only come out as 1, 1.41, 2, 2.83 and so on,
+so any true ratio from 1.42 to 1.99 can read as 1.41. Every Phase 1b
+per-seed value sits on a grid point (results/runs_1b.csv). The exploratory
+seeds also tried two ways to make the active choice itself better, EPIG
+(expected information about which answer is right on 64 unlabelled pool
+prompts) and 1,024 candidate prompts instead of the default; neither
+reached 90% in fewer median calls than plain BALD at any K
+(results/explore4.csv). So Phase 4 keeps BitCut exactly as in Phase 1b and
+asks the P2 question again with a finer ruler.
+
+## Setup (bitcut/run.py `phase4`)
+
+- Worlds: compressible K in {8, 16, 32}, as in P2.
+- Seeds: 20, 21, 22, 23, 24 (new; never run before).
+- Learners: bitcut and passive, M = 1,024, 10 MH moves, BALD, identical
+  code and settings to Phase 1b; budget 768 calls.
+- Checkpoints: every 4 calls from 16 to 768. Calls to 90% is the first
+  checkpoint whose held-out greedy accuracy is at least 0.90, as before.
+
+## Criterion
+
+P2 (unchanged wording): median over the 5 seeds of passive calls to 90%
+divided by median BitCut calls to 90% is at least 1.5 at every K. A seed
+that never reaches 90% counts as 4,096 for passive and as a fail for
+BitCut, as in `bitcut/report.py`. Pass or fail is reported either way.
+
+## Honest limits stated up front
+
+- A finer ruler can also lower a ratio; Phase 1b's 2.02x at K = 8 could
+  shrink.
+- This is still the toy world. A pass here says active choice beats random
+  choice by 1.5x when measured properly, not that it does on a real model.

@@ -30,7 +30,7 @@ WORLDS = [("compressible", K) for K in KS] + [("lookup", 8), ("misspecified", 16
 
 
 def build(name, world, seed, cfg):
-    cfg = {k: v for k, v in cfg.items() if k != "budget"}
+    cfg = {k: v for k, v in cfg.items() if k not in ("budget", "checkpoints")}
     if name.startswith("bitcut"):
         return BitCut(world, seed=seed, **cfg)
     if name.startswith("passive"):
@@ -49,7 +49,7 @@ def run_one(job):
     world = make_world(K, kind, seed)
     learner = build(name, world, seed, cfg)
     base = evaluate(world, 0.0)
-    cps = [c for c in CHECKPOINTS if c <= cfg.get("budget", BUDGET)]
+    cps = [c for c in cfg.get("checkpoints", CHECKPOINTS) if c <= cfg.get("budget", BUDGET)]
     rows, t0, nxt = [], time.time(), 0
     while nxt < len(cps):
         if learner.calls >= cps[nxt] or learner.stopped:
@@ -139,6 +139,17 @@ def main_1b(procs):
     _write(OUT / "runs_1b.csv", [r for res in results for r in res])
 
 
+def phase4(procs):
+    """Phase 4: P2 at 4-call resolution on new seeds, see PREREGISTRATION.md."""
+    cfg = dict(M=1024, mh_steps=10, budget=768, checkpoints=list(range(16, 769, 4)))
+    jobs = [("compressible", K, name, s, cfg) for K in (32, 16, 8)
+            for name in ("bitcut", "passive") for s in (20, 21, 22, 23, 24)]
+    jobs.sort(key=lambda j: (j[2] != "bitcut", -j[1]))
+    with Pool(procs) as pool:
+        results = pool.map(run_one, jobs, chunksize=1)
+    _write(OUT / "runs_4.csv", [r for res in results for r in res])
+
+
 if __name__ == "__main__":
     procs = int(os.environ.get("PROCS", os.cpu_count()))
-    {"tune": tune, "main": main, "main_1b": main_1b}[sys.argv[1]](procs)
+    {"tune": tune, "main": main, "main_1b": main_1b, "phase4": phase4}[sys.argv[1]](procs)
