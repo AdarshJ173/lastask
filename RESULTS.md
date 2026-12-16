@@ -1,5 +1,49 @@
 # BitCut results
 
+## Phase 3: a basis built from labelled data (Qwen2.5-0.5B-Instruct on GSM8K), pre-registered
+
+**Verdict: FAIL at the signal gate, so the run stopped there, as written
+in advance.** Phase 2 failed because a random slice of the model held no
+signal about which answer was right. Phase 3 changed only that one thing:
+the adapter directions were built from labelled answers on 512 validation
+prompts (the contrast gradient between right and wrong answers, then the
+top singular directions of each layer's MLP down-projection). The rules
+are in [PREREGISTRATION.md](PREREGISTRATION.md), committed before the GPU
+run; the outputs are in [results/phase3/](results/phase3/).
+
+| Signal gate (1,319 test prompts, needs >= +2 points) | K = 8 | K = 32 |
+|---|---|---|
+| Pick among 8 by base log-prob (no adapter) | 47.9% | 47.9% |
+| Pick with an adapter fit on **all** pool labels | 47.1% | 47.3% |
+| Change | -0.8 points | -0.6 points |
+| Gate | FAIL | FAIL |
+
+No learner and no transfer test ran, so P1 to P4 and T were not scored.
+The pre-registered reading is "no signal in the data-built basis".
+
+What the numbers say, reported without a criterion
+([results/phase3/report.txt](results/phase3/report.txt),
+[diagnose.json](results/phase3/diagnose.json)):
+
+- On the 512 validation prompts that built the directions, the K = 32
+  adapter scores 63.5% against 59.4% for the base (+4.1 points). On held-out
+  test it scores 47.3% against 47.9%. The basis fits the split that made it
+  and does not carry over.
+- Even in-sample, on the pool it was fitted to, the all-label adapter does
+  not beat the base pick (62.2%): 61.9% at K = 8, 62.1% at K = 32, 61.9% to
+  62.3% at K = 64.
+- Telling right from wrong answers within a prompt (AUC) stays at the base
+  model's 0.649 (0.645 to 0.647 with the adapter).
+
+What it teaches: a first-order adapter on the MLP down-projections, shared
+across layers and fitted to re-rank fixed samples, does not separate right
+from wrong GSM8K answers for this model, whether its directions are random
+(Phase 2) or built from labels (Phase 3). 512 direction prompts is a small
+split, so this does not rule out every data-built basis. It does rule out
+the cheapest one, and it means BitCut's toy-world wins (Phases 1b and 4)
+have still not been shown on a real model. Cost: one RTX 4090 for 56
+minutes, about $0.32.
+
 ## Phase 2: a real model (Qwen2.5-0.5B-Instruct on GSM8K), pre-registered
 
 **Verdict: the signal gate fails, so P1 and P2 are "no signal to learn";
@@ -87,8 +131,9 @@ points of greedy accuracy: a re-ranking signal is not a decoding signal.
    could find the right point in a subspace quickly. Phase 2 shows the
    harder question comes first: finding a subspace that carries signal at
    all. A random first-order basis of 8 to 64 directions did not.
-   Candidates for a Phase 3: bases from gradient PCA on labelled answers,
-   learned low-rank bases, or features from the model's own hidden states.
+   Candidates were bases from gradient PCA on labelled answers, learned
+   low-rank bases, or features from the model's own hidden states. Phase 3
+   (above) tried the first and its gate failed too.
 2. **BitCut has a failure mode we did not foresee.** When nothing in the
    features predicts the label (bits per call stayed near 0.9 of a coin
    flip), the posterior mean drifts to a large norm, and the stop rule

@@ -1,0 +1,19 @@
+Phase 3 (pre-registered): adapter directions built from labelled validation data
+Qwen2.5-0.5B-Instruct on GSM8K, RTX 4090, 2026-12-16 09:47-10:43 UTC.
+
+Signal gate (oracle minus base pick accuracy on the 1,319 test prompts, needs >= 2 points):
+K=8:  base pick 0.4792, oracle 0.4708, change -0.83 points, signal gate FAIL
+K=32: base pick 0.4792, oracle 0.4731, change -0.61 points, signal gate FAIL
+
+Gate failed at both K. As pre-registered, no learners and no transfer test were run.
+Result: no signal in the data-built basis.
+
+Reported without a criterion:
+- On the 512 validation prompts that built the directions, the K=32 adapter fitted
+  on pool labels scores 0.6348 against base 0.5938 (+4.1 points); K=8 scores 0.5840
+  (-1.0). The gain on the split that built the basis does not carry to test.
+- Even in-sample on the pool, the all-label MAP adapter does not beat base pick
+  accuracy (0.6221): K=8 0.6191, K=32 0.6208, K=64 0.6194 (sd 3) / 0.6230 (sd 30).
+- Within-prompt AUC, base 0.6488; with the adapter 0.6449 to 0.6473.
+- Basis: 367 of 512 validation prompts had both a right and a wrong answer;
+  layers 2 and 3 are nearly rank one (top-1 share 1.0 and 0.64).

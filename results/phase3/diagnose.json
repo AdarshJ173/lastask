@@ -1,0 +1,10 @@
+{
+ "note": "Reported without a criterion, as pre-registered. MAP adapter fitted on all pool labels; pool_* is in-sample, test_* is the 1,319 held-out test prompts.",
+ "K8_sd3":  {"pool_base": 0.6220703125, "pool_map": 0.619140625,   "test_base": 0.4791508718726308, "test_map": 0.47081122062168307, "auc_base": 0.6487569189977574, "auc_map": 0.6458536464024716, "theta_norm": 0.3762002608219778},
+ "K8_sd30": {"pool_base": 0.6220703125, "pool_map": 0.619140625,   "test_base": 0.4791508718726308, "test_map": 0.47081122062168307, "auc_base": 0.6487569189977574, "auc_map": 0.6458532084635034, "theta_norm": 0.3762495875513401},
+ "K32_sd3": {"pool_base": 0.6220703125, "pool_map": 0.620849609375, "test_base": 0.4791508718726308, "test_map": 0.47308567096285065, "auc_base": 0.6487569189977574, "auc_map": 0.6471264722194291, "theta_norm": 0.44645115640773303},
+ "K32_sd30":{"pool_base": 0.6220703125, "pool_map": 0.62109375,   "test_base": 0.4791508718726308, "test_map": 0.47081122062168307, "auc_base": 0.6487569189977574, "auc_map": 0.64693850881431, "theta_norm": 0.4516133474813309},
+ "K64_sd3": {"pool_base": 0.6220703125, "pool_map": 0.619384765625, "test_base": 0.4791508718726308, "test_map": 0.4670204700530705, "auc_base": 0.6487569189977574, "auc_map": 0.6449391422492335, "theta_norm": 0.5011518176836679},
+ "K64_sd30":{"pool_base": 0.6220703125, "pool_map": 0.623046875,   "test_base": 0.4791508718726308, "test_map": 0.47536012130401817, "auc_base": 0.6487569189977574, "auc_map": 0.6472809770873835, "theta_norm": 0.500773724110831},
+ "answers": {"n_prompts": 5927, "frac_correct": 0.4397460772734942, "test_any_correct": 0.7126611068991661, "test_informative": 0.6444275966641395}
+}
