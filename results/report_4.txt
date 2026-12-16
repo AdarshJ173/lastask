@@ -1,0 +1,5 @@
+Phase 4 (pre-registered): median calls to 90% held-out greedy accuracy, checkpoints every 4 calls, seeds 20-24
+K=8: BitCut [36.0, 36.0, 28.0, 44.0, 44.0] median 36; passive [52.0, 100.0, 92.0, 52.0, 76.0] median 76; ratio 2.11x PASS
+K=16: BitCut [72.0, 60.0, 64.0, 64.0, 68.0] median 64; passive [140.0, 100.0, 124.0, 152.0, 92.0] median 124; ratio 1.94x PASS
+K=32: BitCut [140.0, 144.0, 148.0, 140.0, 128.0] median 140; passive [300.0, 192.0, 316.0, 276.0, 272.0] median 276; ratio 1.97x PASS
+P2: PASS
