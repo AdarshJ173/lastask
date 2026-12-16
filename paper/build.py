@@ -49,7 +49,7 @@ def build_pdf(b):
     # WeasyPrint only spans columns for direct children of the multicol box
     rest = re.sub(r"</?section[^>]*>", "", rest)
     html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
-<meta name="author" content="AdarshJ173"></head><body>{head}<div class="paper-body">{rest}</div></body></html>"""
+<meta name="author" content="A. Adarsh Jagannath"></head><body>{head}<div class="paper-body">{rest}</div></body></html>"""
     out = DOCS / "paper" / PDF_NAME
     HTML(string=html, base_url=str(DOCS / "paper") + "/").write_pdf(
         out, stylesheets=[CSS(filename=str(ROOT / "paper" / "print.css"))])

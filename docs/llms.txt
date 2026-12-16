@@ -2,7 +2,7 @@
 
 > Open-source research on how little feedback a model needs, counted in bits. LastAsk is an exact, necessary-and-sufficient stopping receipt for decisions that add up binary answers (C - R >= 0 means yes, C + R < 0 means no, otherwise keep asking), with a training term that shortens receipts. BitCut adapts a frozen model from single yes-or-no verifier checks by keeping a Bayesian particle posterior over a tiny adapter and choosing checks by expected information. Every BitCut claim was pre-registered before the run that tests it, and failures are reported next to passes.
 
-Author: AdarshJ173 (independent). Licence: MIT for code and text; MovieLens ratings are not redistributed. Status: preprint, not peer reviewed. Written with help from an AI assistant; all numbers come from the committed scripts and logs.
+Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for code and text; MovieLens ratings are not redistributed. Status: preprint, not peer reviewed. Written with help from an AI assistant; all numbers come from the committed scripts and logs.
 
 ## Key results
 

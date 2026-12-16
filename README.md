@@ -74,7 +74,7 @@ runs on the Python standard library.
     @techreport{lastask2026,
       title  = {Counting the Bits: An Exact Stopping Receipt for Binary Feedback
                 and a Pre-registered Test of Bayesian Subspace Post-Training},
-      author = {AdarshJ173},
+      author = {Jagannath, A. Adarsh},
       year   = {2026},
       url    = {https://adarshj173.github.io/lastask/paper/}
     }

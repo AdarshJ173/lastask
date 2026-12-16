@@ -3,7 +3,9 @@ message: "If you use this work, please cite it as below."
 title: "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training"
 type: software
 authors:
-  - alias: AdarshJ173
+  - given-names: "A. Adarsh"
+    family-names: Jagannath
+    alias: AdarshJ173
 repository-code: "https://github.com/AdarshJ173/lastask"
 url: "https://adarshj173.github.io/lastask/"
 license: MIT
@@ -28,6 +30,8 @@ preferred-citation:
   type: report
   title: "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training"
   authors:
-    - alias: AdarshJ173
+    - given-names: "A. Adarsh"
+      family-names: Jagannath
+      alias: AdarshJ173
   year: 2026
   url: "https://adarshj173.github.io/lastask/paper/"
