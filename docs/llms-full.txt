@@ -11,6 +11,7 @@ Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for c
 - BitCut Phase 1b (pre-registered re-test, unseen seeds 10-14, 1,024 particles): reached 90% held-out accuracy with 23x to 91x fewer verifier calls than tuned GRPO and evolution strategies (P1 pass); shuffled-reward placebo stayed flat (P3 pass); amplification 2.6-2.8 bits of model improvement per bit paid (P4 pass). Choosing checks by information beat random checks with the same posterior by only 1.4x-2x (P2 fail, bar 1.5x). The gain comes mostly from Bayesian inference in a small subspace.
 - BitCut Phase 4 (pre-registered, new seeds 20-24): the P2 question again with checkpoints every 4 calls instead of a sqrt(2) grid, which could only report 1.41x or 2x. Active choice needed 2.11x, 1.94x and 1.97x fewer calls than passive Bayes at K = 8, 16, 32 (P2 pass, bar 1.5x). EPIG and a larger candidate pool did not help on exploratory seeds. The Phase 1b P2 fail stays recorded.
 - BitCut Phase 2 (pre-registered, Qwen2.5-0.5B-Instruct on GSM8K, one RTX 4090): failed. The signal gate failed: an adapter in a random 8- or 32-direction slice of the MLP down-projections, fit on all 32,768 labels, re-ranked 8 sampled answers no better than the base log-probability (47.8% and 47.3% vs 47.9% test pick accuracy), so P1 and P2 are "no signal to learn". Every learner ended below the base (BitCut 41.4% and 37.2%); P3 passed, P4 failed (amplification -0.76 and -3.80). Transfer test: BitCut's adapter written into the weights cut greedy accuracy from 46.2% to 1.5% (12 gained, 602 lost of 1,319). Lesson: on a real model the bottleneck is finding a subspace that carries signal, and BitCut needs a norm guard when its features predict nothing.
+- BitCut Phase 3 (pre-registered, same set-up, one RTX 4090 for 56 minutes): failed. Adapter directions were built from labelled answers on the 512 validation prompts (contrast gradient of right minus wrong answers, top singular directions per layer). Fit on all pool labels, the adapter re-ranked test answers at 47.1% (K = 8) and 47.3% (K = 32) vs 47.9% for the base, so the signal gate failed at both K and the run stopped there as pre-registered; no learner or transfer test ran. Reported without a criterion: the K = 32 adapter gained 4.1 points on the 512 prompts that built it (59.4% to 63.5%), so it fits that split and does not carry over.
 
 ## Pages
 
@@ -33,6 +34,7 @@ Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for c
 - [bitcut/](https://github.com/AdarshJ173/lastask/tree/main/bitcut): particle posterior, BALD query choice, GRPO, ES and placebo baselines (NumPy).
 - [phase2/gpu.py](https://github.com/AdarshJ173/lastask/blob/main/phase2/gpu.py): Qwen2.5-0.5B-Instruct sampling, verifier, gradient features and transfer test on GSM8K.
 - [results/phase2/](https://github.com/AdarshJ173/lastask/tree/main/results/phase2): Phase 2 report, learning curves, transfer test, post-hoc diagnostics and the exact GPU environment.
+- [results/phase3/](https://github.com/AdarshJ173/lastask/tree/main/results/phase3): Phase 3 signal gate, post-hoc diagnostic and a summary of the data-built basis.
 - [CITATION.cff](https://github.com/AdarshJ173/lastask/blob/main/CITATION.cff): how to cite.
 - [Hugging Face model AAJ007/lastask-movielens-1m](https://huggingface.co/AAJ007/lastask-movielens-1m): the trained seed-0 LastAsk network for MovieLens 1M (lambda 0.1), the same one the live demo runs.
 - [Hugging Face dataset AAJ007/lastask-bitcut-results](https://huggingface.co/datasets/AAJ007/lastask-bitcut-results): result tables for LastAsk and BitCut, failures included (MovieLens ratings not redistributed).
@@ -64,6 +66,50 @@ A. Adarsh Jagannath, "Counting the Bits: An Exact Stopping Receipt for Binary Fe
 # Full text of RESULTS.md (https://github.com/AdarshJ173/lastask/blob/main/RESULTS.md)
 
 # BitCut results
+
+## Phase 3: a basis built from labelled data (Qwen2.5-0.5B-Instruct on GSM8K), pre-registered
+
+**Verdict: FAIL at the signal gate, so the run stopped there, as written
+in advance.** Phase 2 failed because a random slice of the model held no
+signal about which answer was right. Phase 3 changed only that one thing:
+the adapter directions were built from labelled answers on 512 validation
+prompts (the contrast gradient between right and wrong answers, then the
+top singular directions of each layer's MLP down-projection). The rules
+are in [PREREGISTRATION.md](PREREGISTRATION.md), committed before the GPU
+run; the outputs are in [results/phase3/](results/phase3/).
+
+| Signal gate (1,319 test prompts, needs >= +2 points) | K = 8 | K = 32 |
+|---|---|---|
+| Pick among 8 by base log-prob (no adapter) | 47.9% | 47.9% |
+| Pick with an adapter fit on **all** pool labels | 47.1% | 47.3% |
+| Change | -0.8 points | -0.6 points |
+| Gate | FAIL | FAIL |
+
+No learner and no transfer test ran, so P1 to P4 and T were not scored.
+The pre-registered reading is "no signal in the data-built basis".
+
+What the numbers say, reported without a criterion
+([results/phase3/report.txt](results/phase3/report.txt),
+[diagnose.json](results/phase3/diagnose.json)):
+
+- On the 512 validation prompts that built the directions, the K = 32
+  adapter scores 63.5% against 59.4% for the base (+4.1 points). On held-out
+  test it scores 47.3% against 47.9%. The basis fits the split that made it
+  and does not carry over.
+- Even in-sample, on the pool it was fitted to, the all-label adapter does
+  not beat the base pick (62.2%): 61.9% at K = 8, 62.1% at K = 32, 61.9% to
+  62.3% at K = 64.
+- Telling right from wrong answers within a prompt (AUC) stays at the base
+  model's 0.649 (0.645 to 0.647 with the adapter).
+
+What it teaches: a first-order adapter on the MLP down-projections, shared
+across layers and fitted to re-rank fixed samples, does not separate right
+from wrong GSM8K answers for this model, whether its directions are random
+(Phase 2) or built from labels (Phase 3). 512 direction prompts is a small
+split, so this does not rule out every data-built basis. It does rule out
+the cheapest one, and it means BitCut's toy-world wins (Phases 1b and 4)
+have still not been shown on a real model. Cost: one RTX 4090 for 56
+minutes, about $0.32.
 
 ## Phase 2: a real model (Qwen2.5-0.5B-Instruct on GSM8K), pre-registered
 
@@ -152,8 +198,9 @@ points of greedy accuracy: a re-ranking signal is not a decoding signal.
    could find the right point in a subspace quickly. Phase 2 shows the
    harder question comes first: finding a subspace that carries signal at
    all. A random first-order basis of 8 to 64 directions did not.
-   Candidates for a Phase 3: bases from gradient PCA on labelled answers,
-   learned low-rank bases, or features from the model's own hidden states.
+   Candidates were bases from gradient PCA on labelled answers, learned
+   low-rank bases, or features from the model's own hidden states. Phase 3
+   (above) tried the first and its gate failed too.
 2. **BitCut has a failure mode we did not foresee.** When nothing in the
    features predicts the label (bits per call stayed near 0.9 of a coin
    flip), the posterior mean drifts to a large norm, and the stop rule

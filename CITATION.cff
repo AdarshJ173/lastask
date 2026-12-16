@@ -48,7 +48,8 @@ abstract: >-
   checks with a particle posterior over a small adapter and BALD query choice,
   tested in pre-registered kill tests on a toy world (23x to 91x fewer
   verifier calls than tuned GRPO; about 2x from active query choice) and on
-  Qwen2.5-0.5B with GSM8K (failed). Failed criteria are reported alongside
+  Qwen2.5-0.5B with GSM8K (failed twice, with random and with data-built
+  adapter directions). Failed criteria are reported alongside
   passed ones.
 preferred-citation:
   type: report

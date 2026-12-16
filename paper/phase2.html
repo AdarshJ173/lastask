@@ -39,4 +39,14 @@
 <tr><td>BitCut ×2 (277)</td><td>1.3</td><td>9 / 602</td><td>1.0</td></tr>
 </tbody></table></div>
 <figure id="fig-transfer" class="col"><img src="figs/fig_p2_transfer.svg" alt="Dot plot of greedy accuracy: base 46.2 percent, all-label adapter 35.6 percent, BitCut adapter at scale 0.5, 1 and 2 at 2.2, 1.5 and 1.3 percent, with adapter norms 69, 138 and 277."><figcaption>Fig. 11. Transfer test. Larger adapters do more damage; the BitCut posterior mean is far outside the region the first-order features describe.</figcaption></figure>
+<h3>D. Phase 3: directions built from labelled data failed the same gate</h3>
+<p>Phase 3 was pre-registered after Phase 2 and changes one thing, the basis. On the 512 validation prompts only, it sums for each layer the contrast between the mean gradient of right and of wrong answers (367 prompts had both), takes the top singular directions of that matrix for each MLP down-projection, and shares <i>K</i> coefficients across layers exactly as before. Samples were regenerated with the Phase 2 settings, and the base pick accuracy came out the same, 47.9%. The stop rule was written in advance: if the gate failed at both <i>K</i>, no learner and no transfer test would run. <b>It failed at both</b> (Table VI): fit on all pool labels, the adapter re-ranks test answers at 47.1% (<i>K</i> = 8) and 47.3% (<i>K</i> = 32). Two numbers reported without a criterion explain why. On the 512 prompts that built the directions, the <i>K</i> = 32 adapter gains 4.1 points (59.4% to 63.5%), so the basis fits the split that made it and does not carry over; and even in-sample on the pool it was fitted to, it stays at or below the base (62.1% vs 62.2%), with within-prompt AUC unchanged (0.647 vs 0.649). The run took 56 minutes on one RTX 4090.</p>
+<div class="table-wrap col" id="tab-p3">
+<p class="table-caption">TABLE VI<br><span>Phase 3 signal gate: test pick accuracy on 1,319 GSM8K problems (needs at least +2 points)</span></p>
+<table><thead><tr><th>Adapter</th><th><i>K</i> = 8</th><th><i>K</i> = 32</th></tr></thead><tbody>
+<tr><td>None (base log-prob)</td><td>47.9</td><td>47.9</td></tr>
+<tr><td>Fit on all pool labels</td><td>47.1</td><td>47.3</td></tr>
+<tr><td>Change (points)</td><td>−0.8</td><td>−0.6</td></tr>
+<tr><td>Same adapter on the 512 direction prompts</td><td>58.4 (base 59.4)</td><td>63.5 (base 59.4)</td></tr>
+</tbody></table></div>
 </section>
