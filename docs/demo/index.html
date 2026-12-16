@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LastAsk live demo: movie predictions from fewer questions | LastAsk &amp; BitCut</title>
+<meta name="description" content="Try LastAsk in your browser. Answer yes or no about films you've seen; with LastAsk on, it stops asking the moment no remaining answer can change its predictions, and shows the integer receipt. Real model trained on MovieLens 1M, no server.">
+<link rel="canonical" href="https://adarshj173.github.io/lastask/demo/">
+<meta name="theme-color" content="#FBFAF7">
+<meta property="og:title" content="LastAsk live demo: same predictions, fewer questions">
+<meta property="og:description" content="A real LastAsk model running in the browser on MovieLens 1M. Toggle LastAsk on and off and watch the stopping receipt settle each prediction.">
+<meta property="og:url" content="https://adarshj173.github.io/lastask/demo/">
+<link rel="preload" href="../assets/fonts/interdisplay-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/home.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="wrap">
+<a class="brand" href="../">Last<b>Ask</b> &amp; Bit<b>Cut</b></a>
+<nav aria-label="Site"><a href="../">Home</a><a href="./" aria-current="page">LastAsk demo</a><a href="https://github.com/AdarshJ173/lastask">GitHub</a></nav>
+</div></header>
+
+<main id="content" class="wrap">
+<section class="intro c">
+<p class="eyebrow">Live demo · runs in your browser · <i>real model</i></p>
+<h1 class="h1s">Same predictions. <em>Fewer questions.</em></h1>
+<p class="lede">Tell it which films you liked. It predicts whether you'd like six others. With LastAsk on, it stops the moment no remaining answer can change any prediction, and shows the receipt.</p>
+</section>
+
+<section id="pick" class="panel">
+<div class="row">
+<div><h2 class="h2s">1. Which 16 of these have you seen?</h2>
+<p class="muted">Tap 16 films. Not sure? Let it pick.</p></div>
+<div class="tools"><span id="count" class="pill">0 / 16</span><button id="auto" class="btn">Pick 16 for me</button><button id="go" class="btn hot" disabled>Start</button></div>
+</div>
+<div id="pool" class="grid"></div>
+</section>
+
+<section id="play" class="panel" hidden>
+<div class="row">
+<div class="toggle" role="group" aria-label="LastAsk">
+<span class="tlabel">LastAsk</span>
+<button id="on" class="seg" aria-pressed="true">On</button><button id="off" class="seg" aria-pressed="false">Off</button>
+</div>
+<div class="chips" id="genres" role="group" aria-label="Films to predict"></div>
+</div>
+
+<div class="stage">
+<div class="qcard" id="qcard">
+<p class="qn" id="qn"></p>
+<p class="qt" id="qt"></p>
+<p class="qm" id="qm"></p>
+<div class="ans" id="ans"><button class="btn big yes" id="yes">Liked it</button><button class="btn big no" id="no">Didn't like it</button></div>
+<div class="why" id="why"></div>
+</div>
+
+<div class="side">
+<div class="meter"><div><b id="asked">0</b><span>asked</span></div><div><b id="saved" class="hot">0</b><span>not needed</span></div><div><b>16</b><span>without LastAsk</span></div></div>
+<ol id="targets" class="targets"></ol>
+</div>
+</div>
+
+<div id="done" class="done" hidden></div>
+<p class="c small"><button id="restart" class="link">Start over with other films</button> · <button id="redo" class="link">Answer again in the other mode</button></p>
+</section>
+
+<section class="notes">
+<h2 class="h2s">What is real here, and what isn't</h2>
+<div class="three">
+<div><span class="x">THE MODEL</span><p>The small network that turns film statistics into vote weights is the seed-0 LastAsk model (λ = 0.1) from this repository, trained on MovieLens 1M and run here in JavaScript. The JavaScript gives the same integer weights and receipts as the Python on 400 fixed cases (<a href="https://github.com/AdarshJ173/lastask/blob/main/webdemo/check.mjs">check</a>).</p></div>
+<div><span class="x">THE CLAIM</span><p>On and off give exactly the same predictions for the same answers. That is the receipt's guarantee, not a statistical result. For this exact model on held-out MovieLens 1M users, LastAsk needed <span id="s-asks">3.1</span> answers per prediction instead of 16, at <span id="s-acc">71.8%</span> accuracy against <span id="s-acc0">71.8%</span> for reading all 16 (three seeds in the paper: 2.81 answers, 71.89% vs 72.09%). That is about the same accuracy with far fewer questions, not better accuracy. Simply keeping the top 8 weights did almost as well.</p></div>
+<div><span class="x">THE DATA</span><p>Six predictions share questions, so here it usually needs more than 3. The page ships only per-film and per-pair averages over the reference users and the network's weights, never an individual rating. MovieLens 1M is © GroupLens, University of Minnesota; it is not redistributed here. Titles only, no posters.</p></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap">
+<p>Code: MIT. Model trained on MovieLens 1M (GroupLens); research use only. Nothing you tap leaves your browser.</p>
+<p>Built with an AI assistant under the author's direction. <a href="../">Back to the project</a>.</p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

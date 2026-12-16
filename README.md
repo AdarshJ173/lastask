@@ -14,6 +14,7 @@ repository counts that feedback in bits and asks two questions:
   informative checks?
 
 [Project page](https://adarshj173.github.io/lastask/) ·
+[Live LastAsk demo](https://adarshj173.github.io/lastask/demo/) ·
 [Paper (HTML)](https://adarshj173.github.io/lastask/paper/) ·
 [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf) ·
 [Pre-registration](PREREGISTRATION.md) ·
@@ -66,7 +67,8 @@ runs on the Python standard library.
 | `results/` | Raw per-run results for Phases 1 and 1b; aggregated Phase 2 results and exact environment |
 | `PREREGISTRATION.md` | Criteria for Phases 1, 1b and 2, committed before each run |
 | `paper/`, `figs/` | Paper source and build script; figure scripts and rendered figures |
-| `docs/` | The GitHub Pages site: project page, web paper, PDF, `llms.txt` |
+| `docs/` | The GitHub Pages site: project page, live demo (`docs/demo/`), web paper, PDF, `llms.txt` |
+| `webdemo/` | Exports the demo model from MovieLens 1M and checks the JavaScript port against the Python |
 | `deck/` | The slide deck source (one offline HTML file) |
 
 ## Cite
@@ -150,7 +152,7 @@ Three user splits, eight randomly sampled episodes per test user per split. Each
 
 ## Reproduce the research
 
-Tested on CPU with Python 3.14.8 and NumPy 2.5.5. Allow roughly 1 GB of working memory or more. Review the dataset terms before downloading; the study commands download the public research datasets into memory and check SHA-256. No data or learned checkpoints are distributed.
+Tested on CPU with Python 3.14.8 and NumPy 2.5.5. Allow roughly 1 GB of working memory or more. Review the dataset terms before downloading; the study commands download the public research datasets into memory and check SHA-256. No ratings are distributed. The one exception to "no checkpoints" is the live demo: `docs/demo/model.json` holds the seed-0 LastAsk network weights (6×12 + 12 + 2 numbers) and per-film and per-pair averages over the reference users for 88 films, never an individual rating. It is rebuilt with `python webdemo/export.py ML1M_DIR docs/demo/model.json` and checked with `node webdemo/check.mjs`.
 
     python -m venv .venv
     source .venv/bin/activate

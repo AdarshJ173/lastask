@@ -14,6 +14,7 @@ Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for c
 ## Pages
 
 - [Project page](https://adarshj173.github.io/lastask/): overview, figures, results tables, what failed, FAQ, how to reproduce.
+- [Live LastAsk demo](https://adarshj173.github.io/lastask/demo/): the seed-0 LastAsk model running in the browser on six MovieLens 1M films; LastAsk on and off give identical predictions, on asks fewer questions.
 - [Paper (HTML)](https://adarshj173.github.io/lastask/paper/): "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training".
 - [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf): IEEE-style two-column preprint with proofs, figures and 24 references.
 

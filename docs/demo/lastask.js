@@ -56,3 +56,33 @@ export function receipt(bw, answers) {
   const state = C - R >= 0 ? 1 : (C + R < 0 ? -1 : 0);
   return { C, R, state, next };
 }
+
+// The demo's recommender. Candidates are tried best-known first (highest
+// average approval among the reference users); the first one whose decision
+// is "yes" is the recommendation. With LastAsk on, a candidate's question
+// order is its own largest |w| first (exactly lastask.decide's order), answers
+// are shared across candidates, and nothing is asked once every receipt it
+// needs is settled. With LastAsk off, all 16 are asked first.
+export function order(model, genre) {
+  return model.candidates
+    .map((f, c) => ({ c, f: model.films[f] }))
+    .filter(x => !genre || x.f.genres.includes(genre))
+    .sort((a, b) => b.f.mean - a.f.mean || a.c - b.c)
+    .map(x => x.c);
+}
+
+export function step(model, qs, answers, lastask, genre, cache = new Map()) {
+  const bwOf = c => { if (!cache.has(c)) cache.set(c, weights(model, c, qs)); return cache.get(c); };
+  if (!lastask) {
+    const i = qs.findIndex((_, i) => answers[i] === undefined);
+    if (i >= 0) return { ask: i };
+  }
+  const checked = [];
+  for (const c of order(model, genre)) {
+    const r = receipt(bwOf(c), answers);
+    checked.push({ c, ...r });
+    if (r.state === 1) return { pick: c, checked };
+    if (r.state === 0) return { ask: r.next, cand: c, checked };
+  }
+  return { pick: null, checked };
+}
