@@ -38,7 +38,7 @@
 </div></header>
 <main id="content" class="wrap">
 <section class="intro c">
-<p class="eyebrow">Toy-scale demo · runs in your browser · <i>real model test failed</i></p>
+<p class="eyebrow">Toy-scale demo · Phase 1b check failed, Phase 4 re-test passed · <i>real model test failed</i></p>
 <h1 class="h1s">Learning from <em>one bit at a time.</em></h1>
 <p class="lede">A frozen model picks one of 8 answers. A hidden rule says which is right, and a verifier only says yes or no to one answer per check. Both learners keep 1,024 guesses about the rule and update them by exact Bayes. BitCut picks the most informative check; passive Bayes checks a random prompt.</p>
 </section>
@@ -64,8 +64,8 @@
 <div><span class="x">THE TOY</span><p>A JavaScript re-implementation of <code>bitcut/env.py</code> (compressible world, K = 8) and <code>bitcut/core.py</code>: 1,024 particles, exact Bayes per check, systematic resampling and Metropolis moves, BALD over 128 candidate prompts. Its random numbers differ from NumPy's, so each run is a new draw, not a replay. Held-out accuracy uses 1,000 fresh prompts here (2,000 in the paper).</p></div>
 <div><span class="x">THE RESULT</span><p>In the pre-registered Phase 1b test at K = 8, median checks to 90% were:</p>
 <table class="ref"><tr><th>Learner</th><th>Checks</th></tr><tr><td>BitCut</td><td>45</td></tr><tr><td>Passive Bayes</td><td>91</td></tr><tr><td>Tuned GRPO (subspace)</td><td>4,096 (3 of 5 seeds)</td></tr><tr><td>Evolution strategies</td><td>not reached</td></tr></table>
-<p>GRPO and ES are not run on this page.</p></div>
-<div><span class="x">THE CAVEATS</span><p>Most of the win comes from Bayesian inference in a small subspace that is known to contain the rule, not from choosing checks: active choice beat passive by 2.0× at K = 8 but only 1.4× at K = 16 and 32, so that pre-registered test (P2) failed. On a real model, Qwen2.5-0.5B on GSM8K, the pre-registered Phase 2 test failed: no learner beat the base model. <a href="../#results">Full results</a>.</p></div>
+<p>The Phase 4 re-test on new seeds, measured every 4 checks, gave 36 against 76. GRPO and ES are not run on this page.</p></div>
+<div><span class="x">THE CAVEATS</span><p>The big saving over GRPO and ES comes from Bayesian inference in a small subspace that is known to contain the rule. Choosing checks adds about 2× on top: the Phase 1b check of that (P2, needs 1.5×) failed, reading 1.4× at K = 16 and 32, but it only measured at widely spaced points; the pre-registered Phase 4 re-test, measured every 4 checks, passed at 2.11×, 1.94× and 1.97× at K = 8, 16 and 32. On a real model, Qwen2.5-0.5B on GSM8K, the pre-registered Phase 2 test failed: no learner beat the base model. <a href="../#results">Full results</a>.</p></div>
 </div>
 </section>
 </main>
