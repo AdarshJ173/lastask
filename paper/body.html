@@ -1,0 +1,172 @@
+<header class="title-block">
+<h1 class="paper-title">Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training</h1>
+<p class="authors">AdarshJ173<br><span class="affil">Independent researcher · <a href="https://github.com/AdarshJ173/lastask">github.com/AdarshJ173/lastask</a></span></p>
+</header>
+
+<section class="abstract" id="abstract">
+<p><b><i>Abstract</i>—</b>Human and machine verifiers are now the scarce input to model adaptation, yet most methods spend feedback by the step rather than by the bit. We study how little binary feedback two kinds of model really need, and we report every pre-registered check, including the ones that failed. <b>LastAsk</b> gives an exact, auditable stopping receipt for any model that is additive in binary answers: with read contribution <i>C</i> and unread weight mass <i>R</i>, further answers can change the decision if and only if <i>C</i>−<i>R</i> &lt; 0 ≤ <i>C</i>+<i>R</i>. A training term that rewards margins under adverse completions cuts requests by 50.3% and 44.8% on MovieLens 100K and 1M against the same network with exact stopping, at an accuracy change of −0.18 and −0.21 points; simple top-8 pruning comes close, and we say so. <b>BitCut</b> post-trains a frozen model with no backpropagation through the learner: a 1,024-particle posterior over a <i>K</i>-dimensional adapter is updated by exact Bayes from single (prompt, answer) checks chosen by expected information. In a pre-registered toy kill test, the first run failed all four criteria (particle collapse at <i>K</i>=32); the pre-registered re-test on unseen seeds passed three of four, needing 23× to 91× fewer verifier calls than tuned GRPO and evolution strategies, while active query choice added only 1.4× to 2× over passive Bayesian updating, below its 1.5× bar at <i>K</i>≥16. <!--ABSTRACT_P2--> The evidence supports a narrower claim than the one we set out to test: most of the gain comes from Bayesian inference in a small subspace, not from choosing questions cleverly. All code, pre-registrations, raw results and figures are public.</p>
+<p class="keywords"><b><i>Index Terms</i>—</b>feedback efficiency, active learning, Bayesian inference, sequential Monte Carlo, reinforcement learning from verifiable rewards, parameter-efficient fine-tuning, pre-registration, stopping rules.</p>
+</section>
+
+<section id="intro">
+<h2>I. Introduction</h2>
+<p>Post-training a language model with reinforcement learning from human feedback <a href="#ref-ouyang2022instructgpt" class="cite">[1]</a> or from verifiable rewards <a href="#ref-shao2024deepseekmath" class="cite">[2]</a> consumes three resources: compute, data and verifier judgements. The first two get cheaper every year. The third often does not: a person rating an answer, a slow theorem prover, a robot trial or a wet-lab assay each cost real time per call. Policy-gradient methods such as PPO <a href="#ref-schulman2017ppo" class="cite">[3]</a> and GRPO <a href="#ref-shao2024deepseekmath" class="cite">[2]</a> spend one verifier call per sampled answer and use each call through a noisy gradient step. Evolution strategies <a href="#ref-salimans2017es" class="cite">[4]</a> and zeroth-order fine-tuning <a href="#ref-malladi2023mezo" class="cite">[5]</a> avoid backpropagation but are, if anything, hungrier for evaluations.</p>
+<p>This paper asks a blunt question: <em>how many binary answers does a model actually need?</em> We answer it twice, for two settings that share one idea, that every answer should be counted as bits paid in, and that a learner should stop when no further answer can move it.</p>
+<ul class="contrib">
+<li><b>LastAsk</b> (Section III): for a decision that is additive in binary feedback, an exact receipt says when the remaining answers provably cannot change the decision. We prove the condition is necessary and sufficient for the current information, and we train a neural vote-weight generator to reach it sooner. Over 41,904 offline MovieLens episodes per variant, every early answer matches its own full-information answer.</li>
+<li><b>BitCut</b> (Section IV): post-training without backpropagation through the learner. A particle posterior over a <i>K</i>-dimensional adapter is updated by exact Bayes from single checks chosen by BALD <a href="#ref-houlsby2011bald" class="cite">[6]</a>, with resample-move sequential Monte Carlo <a href="#ref-gilks2001moving" class="cite">[7]</a>, <a href="#ref-delmoral2006smc" class="cite">[8]</a>, and a Bayesian stop receipt.</li>
+<li><b>Pre-registered kill tests</b> (Sections V to VII): criteria written and committed before any learner ran <a href="#ref-nosek2018prereg" class="cite">[9]</a>, scored by script, with the failures kept. Phase 1 failed as written; the Phase 1b re-test on unseen seeds passed three of four criteria; Phase 2 moves the test to a real language model, Qwen2.5-0.5B-Instruct <a href="#ref-qwen2025qwen25" class="cite">[10]</a> on GSM8K <a href="#ref-cobbe2021gsm8k" class="cite">[11]</a>.</li>
+<li><b>A control result worth keeping</b>: a shuffled-reward placebo trained with Adam is not a zero-risk control. In 4 to 8 dimensions its random walk sometimes lands near the target rule, gaining up to +48 points at a single checkpoint while its median change is negative. This is a small, clean mechanism by which "random reward helped" findings <a href="#ref-shao2025spurious" class="cite">[12]</a> can appear.</li>
+</ul>
+<p>We do not claim priority for the stopping arithmetic, which follows from known work on evaluating threshold functions at a cost <a href="#ref-deshpande2013sbfe" class="cite">[13]</a> and on certain predictions under incomplete data <a href="#ref-karlas2020certain" class="cite">[14]</a>. What we contribute is the combination, the training objective, the audit trail, and an honest map of where the idea works and where it does not.</p>
+</section>
+
+<section id="related">
+<h2>II. Related Work</h2>
+<p><b>Feedback-driven post-training.</b> InstructGPT <a href="#ref-ouyang2022instructgpt" class="cite">[1]</a> established the human-preference pipeline built on PPO <a href="#ref-schulman2017ppo" class="cite">[3]</a>. GRPO <a href="#ref-shao2024deepseekmath" class="cite">[2]</a> drops the value network and normalises rewards within a group of sampled answers; it is our main baseline. Two recent studies question what such training adds. Spurious-reward experiments <a href="#ref-shao2025spurious" class="cite">[12]</a> report large gains on some models from random or even incorrect rewards, and pass@<i>k</i> analysis <a href="#ref-yue2025rlvr" class="cite">[15]</a> finds that RL with verifiable rewards mostly re-weights answers the base model can already sample. Both motivate our "Stage 0" placebo stripping (greedy metrics, shuffled-reward placebos) and our Phase 2 metric, which asks only which of the base model's own samples the learner ranks first.</p>
+<p><b>Gradient-free and low-dimensional adaptation.</b> Evolution strategies <a href="#ref-salimans2017es" class="cite">[4]</a> and MeZO <a href="#ref-malladi2023mezo" class="cite">[5]</a> adapt models from function evaluations alone. Random-subspace training shows that many objectives can be optimised in a surprisingly small intrinsic dimension <a href="#ref-li2018intrinsic" class="cite">[16]</a>, and language-model fine-tuning has low intrinsic dimension too <a href="#ref-aghajanyan2020intrinsic" class="cite">[17]</a>. LoRA <a href="#ref-hu2021lora" class="cite">[18]</a> made low-rank adapters standard, and Laplace-LoRA <a href="#ref-yang2023laplacelora" class="cite">[19]</a> puts a Bayesian posterior on them for calibration. BitCut differs from all of these by keeping a full posterior over a tiny random adapter and spending verifier calls only where the posterior is uncertain.</p>
+<p><b>Bayesian active learning and Monte Carlo.</b> BALD <a href="#ref-houlsby2011bald" class="cite">[6]</a> scores a query by the mutual information between its answer and the model parameters; deep Bayesian active learning <a href="#ref-gal2017dbal" class="cite">[20]</a> carries the idea to neural networks. Our posterior uses resample-move <a href="#ref-gilks2001moving" class="cite">[7]</a> within the SMC-sampler framework <a href="#ref-delmoral2006smc" class="cite">[8]</a>, with random-walk Metropolis moves scaled by 2.38²/<i>K</i> <a href="#ref-roberts1997scaling" class="cite">[21]</a> and an empirical-covariance proposal in the spirit of adaptive Metropolis <a href="#ref-haario2001am" class="cite">[22]</a>.</p>
+<p><b>Stopping and certain decisions.</b> Stochastic Boolean function evaluation <a href="#ref-deshpande2013sbfe" class="cite">[13]</a> studies paying to reveal bits of a threshold function; certain predictions <a href="#ref-karlas2020certain" class="cite">[14]</a> ask when a prediction is unchanged across all repairs of missing data. LastAsk applies the same logic to human ratings and adds a learned model that is trained to make such certificates short.</p>
+<p><b>Evaluation practice.</b> Pre-registration separates hypothesis testing from hypothesis generation <a href="#ref-nosek2018prereg" class="cite">[9]</a>. Paired accuracy changes on the same test items are tested with McNemar's test <a href="#ref-mcnemar1947" class="cite">[23]</a>. MovieLens <a href="#ref-harper2015movielens" class="cite">[24]</a> and GSM8K <a href="#ref-cobbe2021gsm8k" class="cite">[11]</a> are our datasets.</p>
+</section>
+
+<section id="lastask">
+<h2>III. LastAsk: An Exact Stopping Receipt</h2>
+<h3>A. Setting</h3>
+<p>A system must make a binary decision, such as whether to recommend a target movie, from <i>n</i> = 16 binary answers <i>y</i><sub><i>i</i></sub> ∈ {−1, +1} it can request one at a time. The decision is the sign of an additive score <i>s</i>(<i>y</i>) = <i>b</i> + Σ<sub><i>i</i></sub> <i>w</i><sub><i>i</i></sub><i>y</i><sub><i>i</i></sub>, where the bias <i>b</i> and weights <i>w</i><sub><i>i</i></sub> may depend nonlinearly on context but never on the unread answers. The goal is to reproduce the decision the model would make with all 16 answers, not merely to stop when a probability looks high.</p>
+<h3>B. The receipt</h3>
+<p>After reading a set <i>P</i> of answers, let <i>C</i> = <i>b</i> + Σ<sub><i>i</i>∈<i>P</i></sub> <i>w</i><sub><i>i</i></sub><i>y</i><sub><i>i</i></sub> and <i>R</i> = Σ<sub><i>i</i>∉<i>P</i></sub> |<i>w</i><sub><i>i</i></sub>|. Return positive if <i>C</i> − <i>R</i> ≥ 0, negative if <i>C</i> + <i>R</i> &lt; 0, and otherwise ask again.</p>
+<p class="theorem"><b>Proposition 1.</b> <i>Given the answers read so far, the final decision is determined if and only if C − R ≥ 0 or C + R &lt; 0.</i></p>
+<p><i>Proof.</i> Every completion of the unread answers gives a final score in [<i>C</i> − <i>R</i>, <i>C</i> + <i>R</i>], so if either inequality holds all completions share one sign. Conversely, the endpoints are attained by setting each unread <i>y</i><sub><i>i</i></sub> = −sign(<i>w</i><sub><i>i</i></sub>) or +sign(<i>w</i><sub><i>i</i></sub>) independently; if <i>C</i> − <i>R</i> &lt; 0 ≤ <i>C</i> + <i>R</i>, these two completions give different decisions. ∎</p>
+<p>The guarantee is for the frozen integer model: bias and weights are multiplied by 10<sup>6</sup> and rounded, and the reference checker uses exact Python integers. It says nothing about the person's true opinion, only that asking more cannot change <em>this model's</em> answer. Fig. <a href="#fig-receipt">1</a> shows the interval.</p>
+<figure id="fig-receipt" class="col"><img src="figs/fig_receipt.svg" alt="Number line showing the stopping receipt: read contribution C equals 7, unread mass R equals 6, so every completion lies between 1 and 13, entirely on the positive side of the decision boundary at 0."><figcaption>Fig. 1. The LastAsk receipt for the README example: after one answer, <i>C</i> = 7 and <i>R</i> = 6, so all completions stay positive and the remaining answers are never requested.</figcaption></figure>
+<h3>C. Training for short receipts</h3>
+<p>A shared 6-input, 12-hidden-unit tanh network generates each weight <i>w</i><sub><i>i</i></sub> from population statistics of the candidate and target items, computed on separate reference users. Besides the logistic loss on the full score, each step takes a prefix <i>P</i> of the <i>k</i> largest |<i>w</i><sub><i>i</i></sub>| (<i>k</i> cycling from 4 to 12) and penalises the worst-case signed margin</p>
+<p class="eq"><i>m</i> = <i>z</i>(<i>b</i> + Σ<sub><i>i</i>∈<i>P</i></sub> <i>w</i><sub><i>i</i></sub><i>y</i><sub><i>i</i></sub>) − Σ<sub><i>i</i>∉<i>P</i></sub> |<i>w</i><sub><i>i</i></sub>|,&emsp; ℒ = softplus(−<i>z s</i>) + λ softplus(−<i>m</i>),<span class="eqno">(1)</span></p>
+<p>where <i>z</i> is the target label. The second term rewards being right even if every unread answer turns against the decision. A model can lower it by ignoring people entirely, so the no-feedback prior is a required control.</p>
+<h3>D. Results</h3>
+<p>Three user splits and eight episodes per test user per split give 5,664 (100K) and 36,240 (1M) episodes per row; these are repeated offline simulations, not live interviews. Table I and Fig. <a href="#fig-lastask">2</a> summarise them.</p>
+<div class="table-wrap col" id="tab-lastask">
+<p class="table-caption">TABLE I<br><span>LastAsk on MovieLens: mean answers read (of 16) and accuracy against the withheld rating</span></p>
+<table>
+<thead><tr><th>Model</th><th>100K asks</th><th>100K acc.</th><th>1M asks</th><th>1M acc.</th></tr></thead>
+<tbody>
+<tr><td>Population prior only</td><td>0</td><td>64.74</td><td>0</td><td>69.85</td></tr>
+<tr><td>Ordinary net, read all</td><td>16</td><td>68.34</td><td>16</td><td>72.09</td></tr>
+<tr><td>Same net, exact stop</td><td>6.21</td><td>68.34</td><td>5.08</td><td>72.09</td></tr>
+<tr><td>Keep 12 largest, exact stop</td><td>4.93</td><td>68.36</td><td>4.17</td><td>72.08</td></tr>
+<tr><td>Keep 8 largest, exact stop</td><td>3.02</td><td>67.58</td><td>2.62</td><td>71.84</td></tr>
+<tr><td>Halve vote weights, exact stop</td><td>3.72</td><td>67.67</td><td>2.97</td><td>71.73</td></tr>
+<tr class="hl"><td>LastAsk λ = 0.1</td><td>3.09</td><td>68.17</td><td>2.81</td><td>71.89</td></tr>
+<tr class="hl"><td>LastAsk λ = 0.3</td><td>2.00</td><td>67.55</td><td>1.57</td><td>71.70</td></tr>
+</tbody></table></div>
+<p>Exact stopping alone already reads only 6.21 and 5.08 answers with zero disagreement. At λ = 0.1, LastAsk cuts requests a further 50.3% (100K) and 44.8% (1M) for accuracy changes of −0.18 and −0.21 points; paired user-bootstrap 95% intervals are [−0.85, +0.47] and [−0.42, −0.003]. Every early answer matched its own all-answers decision in all 41,904 episodes per variant, whereas stopping the ordinary network at a fixed eight answers disagreed with its full answer 6.20% and 3.73% of the time.</p>
+<p><b>The strongest objection.</b> On 1M, top-8 pruning asks fewer questions than λ = 0.1 and trails by only 0.047 points (paired interval −0.16 to +0.25). On 100K the gap is +0.58 points [−0.04, +1.17]. Neither establishes a reliable win, no equivalence margin was pre-registered, and a simpler method may be preferable.</p>
+<figure id="fig-lastask" class="wide"><img src="figs/fig_lastask.svg" alt="Two scatter plots, MovieLens 100K and 1M, of accuracy against mean ratings read, comparing population prior, ordinary network, top-12 and top-8 pruning, halved weights and LastAsk at lambda 0.1 and 0.3."><figcaption>Fig. 2. Accuracy against answers read on MovieLens 100K and 1M (mean over three splits; the no-feedback prior lies below the plotted range). LastAsk (blue) sits on the frontier but is not clearly separated from top-8 pruning.</figcaption></figure>
+<p><b>Order and reuse.</b> On 1M, λ = 0.1 needs 4.69 answers in shuffled order, 2.81 when reading the largest weights first, and at least 1.85 with hindsight knowledge of which answers support the winner. When eight targets share one pool of 16 answers, greedy weight-mass reduction needs 9.27 and 9.06 distinct ratings with λ = 0.1 versus 12.53 and 11.23 for ordinary training.</p>
+</section>
+
+<section id="bitcut">
+<h2>IV. BitCut: Bayesian Subspace Post-Training</h2>
+<p>LastAsk certifies a fixed decision. BitCut asks the post-training question: can a model be <em>adapted</em> with a number of verifier calls close to the information content of the change? Fig. <a href="#fig-arch">3</a> shows the loop.</p>
+<figure id="fig-arch" class="wide"><img src="figs/fig_architecture.svg" alt="System architecture: a frozen base model produces a candidate pool with base scores and gradient features; a particle posterior and a BALD query chooser select one prompt-answer pair; a binary verifier returns one bit, which updates the posterior; a stop receipt fires when no check is worth 0.01 bits; the deployed model uses the posterior-mean adapter."><figcaption>Fig. 3. BitCut architecture. The only learned object is a <i>K</i>-dimensional adapter θ; the verifier returns one bit per call.</figcaption></figure>
+<h3>A. Model</h3>
+<p>For prompt <i>x</i> with candidate answers <i>a</i> = 1, …, <i>A</i>, the frozen model gives a base score <i>b</i>(<i>x</i>, <i>a</i>) and a feature vector <i>g</i>(<i>x</i>, <i>a</i>) ∈ ℝ<sup><i>K</i></sup>. The adapted policy is π<sub>θ</sub>(<i>a</i> | <i>x</i>) = softmax<sub><i>a</i></sub>(<i>b</i> + ⟨θ, <i>g</i>⟩). A verifier call on (<i>x</i>, <i>a</i>) returns <i>y</i> ∈ {0, 1}, modelled as</p>
+<p class="eq"><i>q</i><sub>θ</sub>(<i>x</i>, <i>a</i>) = Pr(<i>y</i> = 1 | θ) = ε + (1 − 2ε) π<sub>θ</sub>(<i>a</i> | <i>x</i>),&emsp; ε = 0.02,<span class="eqno">(2)</span></p>
+<p>with prior θ ~ 𝒩(0, 3²<i>I</i>). The ε floor keeps the likelihood bounded when the verifier and the model disagree.</p>
+<h3>B. Inference</h3>
+<p>The posterior is a weighted cloud of <i>M</i> particles. Each check multiplies every particle's weight by <i>q</i><sub>θ</sub> or 1 − <i>q</i><sub>θ</sub> exactly. When the effective sample size falls below <i>M</i>/2, particles are resampled systematically and moved by random-walk Metropolis–Hastings on the full data likelihood, with proposal covariance Σ̂·2.38²/<i>K</i> from the current cloud <a href="#ref-roberts1997scaling" class="cite">[21]</a>, <a href="#ref-haario2001am" class="cite">[22]</a>. The moves keep the cloud a valid posterior sample, which plain jitter does not.</p>
+<h3>C. Choosing the check</h3>
+<p>For each of 128 random pool prompts and all 8 answers, BALD <a href="#ref-houlsby2011bald" class="cite">[6]</a> scores the expected information about θ:</p>
+<p class="eq"><i>I</i>(<i>x</i>, <i>a</i>) = <i>H</i><sub>2</sub>(𝔼<sub>θ</sub>[<i>q</i><sub>θ</sub>]) − 𝔼<sub>θ</sub>[<i>H</i><sub>2</sub>(<i>q</i><sub>θ</sub>)]&ensp;bits,<span class="eqno">(3)</span></p>
+<p>and BitCut asks the maximiser. The <i>passive</i> control uses the same posterior but checks a random prompt with an answer sampled from the current policy, so the difference between the two isolates the value of choosing.</p>
+<h3>D. Stopping and deployment</h3>
+<p>BitCut stops when no candidate check is worth 0.01 bits, or at its budget. This is a Bayesian receipt ("the model expects to learn almost nothing more"), not a worst-case proof like LastAsk's; Phase 1 shows it can be confidently wrong. The deployed model is the posterior-mean adapter θ̄.</p>
+<h3>E. Cost</h3>
+<p>BitCut trades verifier calls for forward compute: each step evaluates all <i>M</i> particles on 128 × 8 candidates. In the toy world at <i>K</i> = 16 this was tens of thousands of times more forward work than GRPO. The method is worth it only when a verifier call costs far more than that compute, as with people, slow provers or physical trials.</p>
+</section>
+
+<section id="protocol">
+<h2>V. Pre-registered Protocol</h2>
+<p>All criteria, seeds, grids and budgets were committed to <code>PREREGISTRATION.md</code> before the learners they govern were run; the git history shows the order. Baselines are tuned and BitCut is not: per <i>K</i>, GRPO learning rate ∈ {0.01, 0.03, 0.1, 0.3} and group size ∈ {4, 8}; ES σ ∈ {0.3, 1.0} and learning rate ∈ {0.03, 0.1, 0.3}, chosen on tuning seeds that are never used for testing. The primary metric is <em>greedy</em> held-out accuracy, so no learner gets credit for mere sharpening (the "Stage 0" placebo strip). A shuffled-reward placebo runs the tuned GRPO with rewards permuted across the batch.</p>
+<p><b>Toy world (Phases 1 and 1b).</b> Prompts are 32-dimensional Gaussian vectors with 8 answers each; the hidden rule is a unit direction inside a <i>K</i>-dimensional basis that subspace learners are given exactly; the frozen base has weak skill on the rule plus a bias direction outside the basis. Controls: a <i>lookup</i> world with random labels (nothing can generalise) and a <i>misspecified</i> world with 30% of the rule outside the basis. 4,096 pool prompts, 2,000 held-out prompts, 5 test seeds, a 4,096-call budget.</p>
+<p><b>Criteria</b> (median over test seeds): <b>P1</b> at every <i>K</i> ≥ 8, BitCut reaches 90% held-out greedy accuracy with ≥ 3× fewer calls than GRPO and ≥ 2× fewer than ES; <b>P2</b> ≥ 1.5× fewer than passive Bayes; <b>P3</b> lookup stays at chance and the placebo does not gain; <b>P4</b> amplification, held-out log-likelihood gain per bit paid in, exceeds 1.</p>
+</section>
+
+<section id="results1">
+<h2>VI. Results in the Controlled World</h2>
+<h3>A. Phase 1 failed as written</h3>
+<p>All four criteria failed. P1 passed hugely at <i>K</i> = 8 (≥ 91×) and 16 (≥ 32×) but BitCut stalled near 60% at <i>K</i> = 32: with 256 particles and three Metropolis moves the cloud agreed with itself too early, the stop rule fired, and the receipt was wrong (Fig. <a href="#fig-collapse">4</a>). P3 failed for a reason worth reporting: the placebo's mean change was −6.3 points, but its single-checkpoint maximum reached +48 points. P3 had been written as a maximum over 510 checkpoints where a median belonged.</p>
+<figure id="fig-collapse" class="col"><img src="figs/fig_p1_collapse.svg" alt="Learning curves at K equals 32: BitCut with 256 particles plateaus near 60 percent, BitCut with 1,024 particles reaches 90 percent by about 181 calls, passive Bayes reaches it later."><figcaption>Fig. 4. Particle collapse at <i>K</i> = 32 (median of 5 seeds). The pre-registered 256-particle run stalls; the 1,024-particle re-test on unseen seeds does not.</figcaption></figure>
+<h3>B. Phase 1b passed three of four</h3>
+<p>Exploration after Phase 1 is labelled as such and does not count. It suggested 1,024 particles and ten moves; this setting, a median-based P3 and new test seeds 10 to 14 were pre-registered and run. Table II and Figs. <a href="#fig-curves">5</a>–<a href="#fig-calls">6</a> give the result.</p>
+<div class="table-wrap col" id="tab-p1b">
+<p class="table-caption">TABLE II<br><span>Phase 1b: median verifier calls to 90% held-out greedy accuracy (5 unseen seeds; — = not reached in 4,096)</span></p>
+<table>
+<thead><tr><th><i>K</i></th><th>BitCut</th><th>Passive</th><th>GRPO-sub</th><th>GRPO-full</th><th>ES-sub</th></tr></thead>
+<tbody>
+<tr><td>4</td><td><b>32</b></td><td>64</td><td>1,456</td><td>—</td><td>2,912</td></tr>
+<tr><td>8</td><td><b>45</b></td><td>91</td><td>4,096</td><td>—</td><td>—</td></tr>
+<tr><td>16</td><td><b>91</b></td><td>128</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>32</td><td><b>181</b></td><td>256</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<figure id="fig-curves" class="wide"><img src="figs/fig_p1b_curves.svg" alt="Four panels for K equals 4, 8, 16 and 32 showing held-out greedy accuracy against verifier calls on a log scale. BitCut and passive Bayes climb above 90 percent within a few hundred calls; GRPO and ES rise slowly; the shuffled-reward placebo stays low."><figcaption>Fig. 5. Phase 1b learning curves (median of 5 unseen seeds, compressible world). Dotted line: the 90% target.</figcaption></figure>
+<ul class="verdict">
+<li><b>P1 pass</b>: 91×, 45× and 23× fewer calls than tuned GRPO and ES at <i>K</i> = 8, 16, 32 (lower bounds where they never reached 90%).</li>
+<li><b>P2 fail</b>: active choice beat passive by 2.0× at <i>K</i> = 8 but 1.4× at <i>K</i> = 16 and 32. As pre-registered, the claim narrows.</li>
+<li><b>P3 pass</b>: lookup stayed at chance for all learners (best 14.8%); the placebo's median end change was at most −0.4 points (its single-checkpoint maximum was still +32.7).</li>
+<li><b>P4 pass</b>: amplification 2.6 to 2.8 at BitCut's 90% point for every seed and <i>K</i>.</li>
+</ul>
+<figure id="fig-calls" class="col"><img src="figs/fig_p1b_calls.svg" alt="Dot plot of median calls to 90 percent on a log scale for each K: BitCut lowest, passive Bayes slightly higher, GRPO and ES above 1,000 or not reached."><figcaption>Fig. 6. Calls to 90% by <i>K</i> (log scale). Open triangles: not reached within 4,096 calls.</figcaption></figure>
+<p>In the misspecified world every learner tops out near 75%, BitCut included: when the rule is not in the basis, no amount of inference recovers it.</p>
+</section>
+
+<!--PHASE2-->
+
+<section id="discussion">
+<h2>VIII. Discussion</h2>
+<p><b>What the evidence supports.</b> Across the controlled world, the large gain belongs to Bayesian inference over a small adapter, not to "cutting bits" by clever questions. Passive Bayes is already 10× to 30× more call-efficient than tuned GRPO and ES there; active choice adds 1.4× to 2×. LastAsk's exact receipt is solid and cheap to audit; its learned objective helps but is not clearly better than pruning.</p>
+<p><b>Why policy gradients look so expensive here.</b> GRPO turns each binary outcome into a centred advantage and one noisy step; information that a posterior would keep is averaged away by the optimiser's learning rate. This is not a failure of tuning (a wider grid in exploration did not change the picture) but a property of using one call for one stochastic step.</p>
+<p><b>Threats to validity.</b> (i) The toy world gives subspace learners the exact basis and a likelihood from the true family, which favours Bayesian learners. (ii) BitCut spends far more forward compute per call. (iii) Phase 2 learners choose among a fixed set of sampled answers with precomputed labels, so it measures re-ranking, not generation; the transfer test is a separate check. (iv) One random basis seed is used. (v) LastAsk results are offline simulations on one service's ratings.</p>
+<p><b>What would change our mind.</b> A real-model run in which passive Bayes is no better than tuned GRPO per call, or in which a well-tuned learned acquisition beats LastAsk's receipt-guided order by more than 20% at equal accuracy, would overturn the respective claims. The pre-registrations name these bars in advance.</p>
+</section>
+
+<section id="conclusion">
+<h2>IX. Conclusion</h2>
+<p>Counting feedback in bits gives two useful tools and one sober finding. The exact receipt tells a system when to stop asking, and it is provably right for the model it audits. A Bayesian posterior over a tiny adapter uses each binary check far better than policy-gradient updates do in a controlled world. But the headline mechanism we set out to test, choosing each check for maximum information, is a modest extra rather than the engine. We publish the failures with the successes because the failures are where the next experiment comes from.</p>
+</section>
+
+<section id="repro" class="backmatter">
+<h2>Reproducibility, Data and Disclosure</h2>
+<p><b>Code and results.</b> Everything needed to rerun the CPU experiments (NumPy only) and the GPU pipeline is in the repository, with raw per-run CSVs, the scoring scripts and the figure scripts. Phase 1 takes about 7 minutes on 4 CPU cores and Phase 1b about 35. <b>Data.</b> MovieLens ratings are not redistributed and are not MIT-licensed; scripts download them and check SHA-256. GSM8K is MIT-licensed; Qwen2.5-0.5B-Instruct is Apache-2.0. <b>Compute.</b> The GPU phase used one rented RTX 4090. <b>Disclosure.</b> Code, experiments and text were produced with the help of an AI assistant under the author's direction; every number in this paper is read from a committed result file.</p>
+</section>
+
+<section id="references" class="references">
+<h2>References</h2>
+<ol>
+<li id="ref-ouyang2022instructgpt">L. Ouyang <i>et al.</i>, “Training language models to follow instructions with human feedback,” arXiv:2203.02155, 2022.</li>
+<li id="ref-shao2024deepseekmath">Z. Shao <i>et al.</i>, “DeepSeekMath: Pushing the limits of mathematical reasoning in open language models,” arXiv:2402.03300, 2024.</li>
+<li id="ref-schulman2017ppo">J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, “Proximal policy optimization algorithms,” arXiv:1707.06347, 2017.</li>
+<li id="ref-salimans2017es">T. Salimans, J. Ho, X. Chen, S. Sidor, and I. Sutskever, “Evolution strategies as a scalable alternative to reinforcement learning,” arXiv:1703.03864, 2017.</li>
+<li id="ref-malladi2023mezo">S. Malladi <i>et al.</i>, “Fine-tuning language models with just forward passes,” arXiv:2305.17333, 2023.</li>
+<li id="ref-houlsby2011bald">N. Houlsby, F. Huszár, Z. Ghahramani, and M. Lengyel, “Bayesian active learning for classification and preference learning,” arXiv:1112.5745, 2011.</li>
+<li id="ref-gilks2001moving">W. R. Gilks and C. Berzuini, “Following a moving target—Monte Carlo inference for dynamic Bayesian models,” <i>J. R. Stat. Soc. B</i>, vol. 63, no. 1, pp. 127–146, 2001, doi:10.1111/1467-9868.00280.</li>
+<li id="ref-delmoral2006smc">P. Del Moral, A. Doucet, and A. Jasra, “Sequential Monte Carlo samplers,” <i>J. R. Stat. Soc. B</i>, vol. 68, no. 3, pp. 411–436, 2006, doi:10.1111/j.1467-9868.2006.00553.x.</li>
+<li id="ref-nosek2018prereg">B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, “The preregistration revolution,” <i>Proc. Natl. Acad. Sci. USA</i>, vol. 115, no. 11, pp. 2600–2606, 2018, doi:10.1073/pnas.1708274114.</li>
+<li id="ref-qwen2025qwen25">Qwen Team, “Qwen2.5 technical report,” arXiv:2412.15115, 2024.</li>
+<li id="ref-cobbe2021gsm8k">K. Cobbe <i>et al.</i>, “Training verifiers to solve math word problems,” arXiv:2110.14168, 2021.</li>
+<li id="ref-shao2025spurious">R. Shao <i>et al.</i>, “Spurious rewards: Rethinking training signals in RLVR,” arXiv:2506.10947, 2025.</li>
+<li id="ref-deshpande2013sbfe">A. Deshpande, L. Hellerstein, and D. Kletenik, “Approximation algorithms for stochastic Boolean function evaluation and stochastic submodular set cover,” arXiv:1303.0726, 2013.</li>
+<li id="ref-karlas2020certain">B. Karlaš <i>et al.</i>, “Nearest neighbor classifiers over incomplete information: From certain answers to certain predictions,” arXiv:2005.05117, 2020.</li>
+<li id="ref-yue2025rlvr">Y. Yue <i>et al.</i>, “Does reinforcement learning really incentivize reasoning capacity in LLMs beyond the base model?” arXiv:2504.13837, 2025.</li>
+<li id="ref-li2018intrinsic">C. Li, H. Farkhoor, R. Liu, and J. Yosinski, “Measuring the intrinsic dimension of objective landscapes,” arXiv:1804.08838, 2018.</li>
+<li id="ref-aghajanyan2020intrinsic">A. Aghajanyan, L. Zettlemoyer, and S. Gupta, “Intrinsic dimensionality explains the effectiveness of language model fine-tuning,” arXiv:2012.13255, 2020.</li>
+<li id="ref-hu2021lora">E. J. Hu <i>et al.</i>, “LoRA: Low-rank adaptation of large language models,” arXiv:2106.09685, 2021.</li>
+<li id="ref-yang2023laplacelora">A. X. Yang, M. Robeyns, X. Wang, and L. Aitchison, “Bayesian low-rank adaptation for large language models,” arXiv:2308.13111, 2023.</li>
+<li id="ref-gal2017dbal">Y. Gal, R. Islam, and Z. Ghahramani, “Deep Bayesian active learning with image data,” arXiv:1703.02910, 2017.</li>
+<li id="ref-roberts1997scaling">G. O. Roberts, A. Gelman, and W. R. Gilks, “Weak convergence and optimal scaling of random walk Metropolis algorithms,” <i>Ann. Appl. Probab.</i>, vol. 7, no. 1, pp. 110–120, 1997, doi:10.1214/aoap/1034625254.</li>
+<li id="ref-haario2001am">H. Haario, E. Saksman, and J. Tamminen, “An adaptive Metropolis algorithm,” <i>Bernoulli</i>, vol. 7, no. 2, p. 223, 2001, doi:10.2307/3318737.</li>
+<li id="ref-mcnemar1947">Q. McNemar, “Note on the sampling error of the difference between correlated proportions or percentages,” <i>Psychometrika</i>, vol. 12, no. 2, pp. 153–157, 1947, doi:10.1007/BF02295996.</li>
+<li id="ref-harper2015movielens">F. M. Harper and J. A. Konstan, “The MovieLens datasets: History and context,” <i>ACM Trans. Interact. Intell. Syst.</i>, vol. 5, no. 4, pp. 1–19, 2015, doi:10.1145/2827872.</li>
+</ol>
+</section>

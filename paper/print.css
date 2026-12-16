@@ -1,0 +1,48 @@
+/* IEEE-style two-column print layout for the PDF (WeasyPrint). */
+@page {
+  size: letter; margin: 0.75in 0.625in 1in 0.625in;
+  @bottom-center { content: counter(page); font: 8pt "FreeSerif", "Liberation Serif", serif; color: #444; }
+}
+@page :first { @bottom-center { content: ""; } }
+html { font-family: "FreeSerif", "Liberation Serif", "Times New Roman", serif; font-size: 10pt; color: #000; line-height: 1.17; }
+body { margin: 0; }
+a { color: inherit; text-decoration: none; }
+a.cite { color: #000; }
+.title-block { text-align: center; margin-bottom: 14pt; }
+.paper-title { font-size: 22pt; font-weight: normal; line-height: 1.12; margin: 0 0 12pt; }
+.authors { font-size: 11pt; margin: 0; }
+.affil { font-size: 9pt; font-style: italic; }
+.paper-body { columns: 2; column-gap: 0.25in; column-fill: balance; text-align: justify; hyphens: auto; }
+.abstract p, .keywords { font-size: 9pt; font-weight: bold; line-height: 1.15; }
+.abstract p b, .keywords b { font-weight: bold; }
+.abstract p { font-weight: bold; }
+.abstract { margin-bottom: 6pt; }
+h2 { font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 10pt 0 4pt; letter-spacing: 0.02em; break-after: avoid; }
+h3 { font-size: 10pt; font-weight: normal; font-style: italic; margin: 6pt 0 2pt; break-after: avoid; }
+p { margin: 0; text-indent: 1em; }
+h2 + p, h3 + p, .abstract p, .keywords, figure + p, .table-wrap + p, ul + p, .eq + p { text-indent: 0; }
+.eq { text-align: center; text-indent: 0; margin: 5pt 0; position: relative; }
+.eqno { position: absolute; right: 0; }
+.theorem { text-indent: 0; margin: 4pt 0; }
+ul { margin: 3pt 0 4pt; padding-left: 1.2em; }
+li { margin: 1pt 0; }
+figure { margin: 6pt 0; break-inside: avoid; text-align: center; }
+figure img { width: 100%; }
+figure.wide { column-span: all; margin: 8pt 0 10pt; }
+figcaption { font-size: 8pt; text-align: justify; margin-top: 3pt; line-height: 1.15; }
+.table-wrap { break-inside: avoid; margin: 6pt 0; }
+.table-wrap.wide { column-span: all; }
+.table-caption { text-align: center; font-size: 8pt; font-variant: small-caps; text-indent: 0; margin-bottom: 3pt; }
+.table-caption span { font-variant: normal; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; }
+th, td { padding: 1.5pt 3pt; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { border-top: 0.8pt solid #000; border-bottom: 0.5pt solid #000; font-weight: normal; }
+tbody tr:last-child td { border-bottom: 0.8pt solid #000; }
+tr.hl td { font-weight: bold; }
+code { font-family: "Liberation Mono", monospace; font-size: 8.5pt; }
+.references ol { font-size: 8pt; padding-left: 2.2em; line-height: 1.15; list-style: none; counter-reset: ref; }
+.references li { counter-increment: ref; position: relative; text-indent: 0; margin: 1.5pt 0; }
+.references li::before { content: "[" counter(ref) "]"; position: absolute; left: -2.2em; }
+.backmatter p { font-size: 9pt; }
+.web-only { display: none; }

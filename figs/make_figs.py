@@ -101,25 +101,36 @@ def fig_collapse(d1, d1b):
 
 
 def fig_lastask():
-    names = {"prior": "Prior only", "dense": "Ordinary net", "prune12": "Top-12",
-             "prune8": "Top-8", "shrink0.5": "Halve weights", "robust10": "LastAsk λ=0.1",
-             "robust30": "LastAsk λ=0.3"}
-    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.2))
+    names = {"dense": "Ordinary net", "prune12": "Top-12", "prune8": "Top-8",
+             "shrink0.5": "Halve weights", "robust10": "LastAsk \u03bb=0.1",
+             "robust30": "LastAsk \u03bb=0.3"}
+    # label offsets (points) and alignment, chosen so labels do not collide
+    offs = {"100k": {"dense": (0, 7, "center"), "prune12": (0, 7, "center"),
+                     "prune8": (6, -10, "left"), "shrink0.5": (7, -1, "left"),
+                     "robust10": (7, 2, "left"), "robust30": (-7, -2, "right")},
+            "1m": {"dense": (0, 7, "center"), "prune12": (0, 7, "center"),
+                   "prune8": (-7, -1, "right"), "shrink0.5": (7, -6, "left"),
+                   "robust10": (7, 2, "left"), "robust30": (0, -12, "center")}}
+    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.3))
     for ax, ds in zip(axes, ["100k", "1m"]):
         s = pd.read_csv(f"summary-{ds}.csv").groupby("mode")[["accuracy", "asks"]].mean()
         for m, lab in names.items():
-            if m not in s.index:
-                continue
             a, q = s.loc[m, "accuracy"] * 100, s.loc[m, "asks"]
             lastask = m.startswith("robust")
-            ax.plot(q, a, "o", ms=6 if lastask else 4.5,
-                    color=SERIES["bitcut"] if lastask else "#8a8a8a", mec="white", mew=0.6)
-            ax.annotate(lab, (q, a), xytext=(4, -3 if m != "prune8" else 4),
-                        textcoords="offset points", fontsize=6.3,
-                        color=TEXT if lastask else TEXT2)
+            ax.plot(q, a, "o", ms=6.5 if lastask else 5,
+                    color=SERIES["bitcut"] if lastask else "#8a8a8a", mec="white", mew=0.6, zorder=3)
+            dx, dy, ha = offs[ds][m]
+            ax.annotate(lab, (q, a), xytext=(dx, dy), textcoords="offset points", fontsize=6.6,
+                        ha=ha, va="center", color=TEXT if lastask else TEXT2)
+        prior = s.loc["prior", "accuracy"] * 100
+        lo = s.loc[list(names), "accuracy"].min() * 100
+        hi = s.loc[list(names), "accuracy"].max() * 100
+        ax.set_ylim(lo - 0.35 * (hi - lo) - 0.05, hi + 0.35 * (hi - lo) + 0.05)
+        ax.set_xlim(1.0, 7.0)
+        ax.text(0.98, 0.04, f"no-feedback prior: {prior:.1f}% at 0 asks (off scale)",
+                transform=ax.transAxes, ha="right", fontsize=6.2, color=TEXT2)
         ax.set_xlabel("mean binary ratings read (of 16)")
         ax.set_title(f"MovieLens {ds.upper()}", color=TEXT)
-        ax.set_xlim(-0.4, 7.5)
     axes[0].set_ylabel("accuracy vs withheld rating (%)")
     save(fig, "fig_lastask")
 
