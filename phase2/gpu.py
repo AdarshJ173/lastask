@@ -274,5 +274,54 @@ def cmd_evalt(path):
     ref[0] = None
 
 
+def cmd_klcap(path, delta=float(os.environ.get("KL_CAP", "0.02"))):
+    """Bounded merge (label-free): for each named adapter, shrink it by the
+    largest factor in a fixed grid whose mean per-token KL(base || adapted)
+    on 64 validation prompts' own sampled answers stays <= delta nats, then
+    report greedy test accuracy. Uses no labels. Writes OUT/klcap.json."""
+    tok, model, ref = load()
+    tok.padding_side = "right"
+    eos = tok.eos_token or "<|im_end|>"
+    rows = [json.loads(l) for l in open(OUT / "cands.jsonl")]
+    val = [r for r in rows if r["split"] == "train" and N_POOL <= r["idx"] < N_TRAIN][:64]
+    pairs = [(r["prompt"], r["texts"][0]) for r in val]
+
+    def kl(t):
+        tot, n = 0.0, 0
+        for s in range(0, len(pairs), 8):
+            ids, mask, lab = _batch(tok, pairs[s:s + 8], eos)
+            with torch.no_grad():
+                ref[0] = None
+                lb = torch.log_softmax(model(input_ids=ids, attention_mask=mask).logits[:, :-1].float(), -1)
+                ref[0] = t
+                la = torch.log_softmax(model(input_ids=ids, attention_mask=mask).logits[:, :-1].float(), -1)
+            k = (lb.exp() * (lb - la)).sum(-1) * lab[:, 1:]
+            tot += float(k.sum()); n += int(lab[:, 1:].sum())
+        ref[0] = None
+        return tot / max(n, 1)
+
+    specs = json.loads(Path(path).read_text())
+    test = [r for r in data() if r[0] == "test"]
+    prompts = [prompt_text(tok, q) for _, _, q, _ in test]
+    res = {}
+    for name, th in specs.items():
+        t0 = torch.tensor(th, dtype=torch.float32, device="cuda")
+        t0 = torch.nn.functional.pad(t0, (0, KMAX - len(th))) if len(th) < KMAX else t0
+        alpha, k_at = 0.0, 0.0
+        for a in [1.0, 0.5, 0.25, 0.1, 0.05, 0.025, 0.01, 0.005, 0.0025, 0.001]:
+            k = kl(a * t0)
+            if k <= delta:
+                alpha, k_at = a, k
+                break
+        ref[0] = alpha * t0 if alpha > 0 else None
+        outs = generate(tok, model, prompts, 1, False, 128)
+        ref[0] = None
+        corr = [is_correct(o, r[3]) for o, r in zip(outs, test)]
+        res[name] = dict(alpha=alpha, kl=k_at, delta=delta, correct=corr, acc=sum(corr) / len(corr))
+        print(name, alpha, k_at, res[name]["acc"], flush=True)
+        (OUT / "klcap.json").write_text(json.dumps(res))
+
+
 if __name__ == "__main__":
-    {"gen": cmd_gen, "dirs": cmd_dirs, "feats": cmd_feats, "evalt": lambda: cmd_evalt(sys.argv[2])}[sys.argv[1]]()
+    {"gen": cmd_gen, "dirs": cmd_dirs, "feats": cmd_feats, "evalt": lambda: cmd_evalt(sys.argv[2]),
+     "klcap": lambda: cmd_klcap(sys.argv[2])}[sys.argv[1]]()
