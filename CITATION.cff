@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training"
+type: software
+authors:
+  - alias: AdarshJ173
+repository-code: "https://github.com/AdarshJ173/lastask"
+url: "https://adarshj173.github.io/lastask/"
+license: MIT
+date-released: "2026-12-16"
+keywords:
+  - feedback efficiency
+  - active learning
+  - Bayesian inference
+  - sequential Monte Carlo
+  - GRPO
+  - evolution strategies
+  - pre-registration
+  - stopping rules
+abstract: >-
+  LastAsk gives an exact stopping receipt for decisions that are additive in
+  binary feedback and trains a vote-weight model to reach it sooner
+  (MovieLens). BitCut post-trains a frozen model from single binary verifier
+  checks with a particle posterior over a small adapter and BALD query choice,
+  tested in pre-registered kill tests on a toy world and on Qwen2.5-0.5B with
+  GSM8K. Failed criteria are reported alongside passed ones.
+preferred-citation:
+  type: report
+  title: "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training"
+  authors:
+    - alias: AdarshJ173
+  year: 2026
+  url: "https://adarshj173.github.io/lastask/paper/"
