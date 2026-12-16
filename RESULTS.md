@@ -116,7 +116,34 @@ post-hoc diagnostics and the exact environment.
 
 # BitCut Phase 1 results (CPU, toy world)
 
-## Latest: Phase 1b re-test (pre-registered, new seeds 10 to 14)
+## Latest: Phase 4, the active-choice question measured properly (pre-registered, new seeds 20 to 24)
+
+**P2 PASS.** Choosing each verifier check by expected information (BALD)
+reaches 90% held-out accuracy in about half the calls that random checks
+need with the same Bayesian posterior: **2.11x at K=8, 1.94x at K=16 and
+1.97x at K=32** (needed 1.5x at every K). Raw numbers:
+`results/runs_4.csv`, `results/report_4.txt`. Design written before the
+run: `PREREGISTRATION.md`, Phase 4.
+
+| World | BitCut calls to 90% (5 seeds) | Passive calls to 90% (5 seeds) | Ratio of medians |
+|---|---|---|---|
+| K=8 | 36, 36, 28, 44, 44 (median 36) | 52, 100, 92, 52, 76 (median 76) | 2.11x |
+| K=16 | 72, 60, 64, 64, 68 (median 64) | 140, 100, 124, 152, 92 (median 124) | 1.94x |
+| K=32 | 140, 144, 148, 140, 128 (median 140) | 300, 192, 316, 276, 272 (median 276) | 1.97x |
+
+Why Phase 1b read 1.4x: it scored progress only at checkpoints a factor
+of sqrt(2) apart, so a ratio could only come out as 1.41x, 2x, 2.83x and
+so on. Phase 4 changed nothing about BitCut or the passive learner; it
+used fresh seeds and checked every 4 calls. Two attempts to improve the
+choice itself (EPIG on unlabelled prompts, and 1,024 candidate prompts)
+did not help on the exploratory seeds 300 to 302
+(`results/explore4.csv`), so they are not used. **Phase 1b's P2 FAIL stays
+recorded below as it was.** Together, Phases 1b and 4 mean that on the toy
+world all four pre-registered claims have now passed on fresh seeds:
+Bayesian inference in a tiny subspace gives the 23x to 91x saving over
+GRPO and ES, and active choice adds about 2x on top.
+
+## Phase 1b re-test (pre-registered, new seeds 10 to 14)
 
 **P1 PASS, P3 PASS, P4 PASS, P2 FAIL.** With 1,024 particles, BitCut
 reaches 90% held-out accuracy at every K on every seed. Raw numbers:
