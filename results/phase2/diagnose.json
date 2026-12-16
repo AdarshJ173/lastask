@@ -1,0 +1,10 @@
+{
+ "K8_sd3": {"pool_base": 0.6220703125, "pool_map": 0.619140625, "test_base": 0.4791508718726308, "test_map": 0.4783927217589083, "auc_base": 0.6487569189977574, "auc_map": 0.6485832324029992, "theta_norm": 0.11576569409699362},
+ "K8_sd30": {"pool_base": 0.6220703125, "pool_map": 0.619384765625, "test_base": 0.4791508718726308, "test_map": 0.4783927217589083, "auc_base": 0.6487569189977574, "auc_map": 0.6485783274865562, "theta_norm": 0.11512801687648651},
+ "K32_sd3": {"pool_base": 0.6220703125, "pool_map": 0.621826171875, "test_base": 0.4791508718726308, "test_map": 0.47308567096285065, "auc_base": 0.6487569189977574, "auc_map": 0.6495391655826217, "theta_norm": 0.19968509190065897},
+ "K32_sd30": {"pool_base": 0.6220703125, "pool_map": 0.6220703125, "test_base": 0.4791508718726308, "test_map": 0.47308567096285065, "auc_base": 0.6487569189977574, "auc_map": 0.6495250639478481, "theta_norm": 0.1992401787843343},
+ "K64_sd3": {"pool_base": 0.6220703125, "pool_map": 0.622802734375, "test_base": 0.4791508718726308, "test_map": 0.4715693707354056, "auc_base": 0.6487569189977574, "auc_map": 0.6500601377791029, "theta_norm": 0.21705357153748236},
+ "K64_sd30": {"pool_base": 0.6220703125, "pool_map": 0.622314453125, "test_base": 0.4791508718726308, "test_map": 0.4700530705079606, "auc_base": 0.6487569189977574, "auc_map": 0.6498395041269617, "theta_norm": 0.21175733875050637},
+ "answers": {"n_prompts": 5927, "frac_correct": 0.4397460772734942, "test_any_correct": 0.7126611068991661, "test_informative": 0.6444275966641395,
+  "note": "added by hand from the pod: test sampled pass@1 0.35462 (y[test].mean()), train-split fraction correct 0.46411, test all-8-correct 0.06823, mean answer length 295.2 tokens"}
+}

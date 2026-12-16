@@ -1,0 +1,42 @@
+{
+ "base": {
+  "acc": 0.4624715693707354,
+  "correct": 610,
+  "n": 1319,
+  "gained": 0,
+  "lost": 0,
+  "mcnemar_one_sided_p": 1.0
+ },
+ "bitcut_a0.5": {
+  "acc": 0.021986353297952996,
+  "correct": 29,
+  "n": 1319,
+  "gained": 14,
+  "lost": 595,
+  "mcnemar_one_sided_p": 1.0
+ },
+ "bitcut_a1": {
+  "acc": 0.015163002274450341,
+  "correct": 20,
+  "n": 1319,
+  "gained": 12,
+  "lost": 602,
+  "mcnemar_one_sided_p": 1.0
+ },
+ "bitcut_a2": {
+  "acc": 0.01288855193328279,
+  "correct": 17,
+  "n": 1319,
+  "gained": 9,
+  "lost": 602,
+  "mcnemar_one_sided_p": 1.0
+ },
+ "oracle": {
+  "acc": 0.35633055344958303,
+  "correct": 470,
+  "n": 1319,
+  "gained": 93,
+  "lost": 233,
+  "mcnemar_one_sided_p": 0.999999999999999
+ }
+}

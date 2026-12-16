@@ -1,0 +1,22 @@
+K=8: base pick 0.4792, oracle 0.4784, target 0.4788, signal gate FAIL
+  bitcut    median calls to target     inf  final pick acc median 0.4139  amplification median -0.76
+  passive   median calls to target     inf  final pick acc median 0.4466  amplification median -0.10
+  grpo_sub  median calls to target    48.0  final pick acc median 0.4450  amplification median -0.19
+  es_sub    median calls to target    32.0  final pick acc median 0.4556  amplification median -0.04
+  placebo   median calls to target     inf  final pick acc median 0.4246  amplification median -0.56
+  P1 best-baseline/bitcut = 0.00 (>=5, baselines not reached counted as 4096, a lower bound)
+  P2 passive/bitcut = 0.00 (>=1.5)
+  P3 placebo median change -0.0546 (<= +0.005)
+  P4 bitcut amplification -0.76 (> 1)
+  gate FAIL, P1 FAIL, P2 FAIL, P3 PASS, P4 FAIL
+K=32: base pick 0.4792, oracle 0.4731, target 0.4761, signal gate FAIL
+  bitcut    median calls to target     inf  final pick acc median 0.3723  amplification median -3.80
+  passive   median calls to target     inf  final pick acc median 0.4367  amplification median -0.25
+  grpo_sub  median calls to target    16.0  final pick acc median 0.4443  amplification median -0.22
+  es_sub    median calls to target    32.0  final pick acc median 0.4268  amplification median -0.46
+  placebo   median calls to target    16.0  final pick acc median 0.4314  amplification median -0.33
+  P1 best-baseline/bitcut = 0.00 (>=5, baselines not reached counted as 4096, a lower bound)
+  P2 passive/bitcut = 0.00 (>=1.5)
+  P3 placebo median change -0.0478 (<= +0.005)
+  P4 bitcut amplification -3.80 (> 1)
+  gate FAIL, P1 FAIL, P2 FAIL, P3 PASS, P4 FAIL
