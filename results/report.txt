@@ -1,0 +1,42 @@
+Median calls to 90% held-out greedy accuracy (seeds that reached it):
+| World | bitcut | passive | grpo_sub | grpo_full | es_sub | placebo |
+|---|---|---|---|---|---|---|
+| compressible K=4 | 23 (5/5) | 64 (5/5) | 1456 (5/5) | not reached (0/5) | 2048 (4/5) | not reached (0/5) |
+| compressible K=8 | 45 (5/5) | 128 (5/5) | not reached (2/5) | not reached (0/5) | not reached (2/5) | not reached (0/5) |
+| compressible K=16 | 128 (5/5) | 256 (5/5) | not reached (1/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) |
+| compressible K=32 | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) |
+| lookup K=8 | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) |
+| misspecified K=16 | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) | not reached (0/5) |
+
+Median held-out greedy accuracy at the end of the budget (or at BitCut's stop):
+| World | bitcut | passive | grpo_sub | grpo_full | es_sub | placebo |
+|---|---|---|---|---|---|---|
+| compressible K=4 | 97.0% | 98.1% | 89.2% | 73.0% | 90.3% | 11.7% |
+| compressible K=8 | 97.6% | 97.8% | 88.0% | 73.5% | 87.2% | 9.8% |
+| compressible K=16 | 98.0% | 98.1% | 87.5% | 74.4% | 79.8% | 7.4% |
+| compressible K=32 | 59.6% | 62.5% | 80.5% | 73.9% | 59.2% | 15.4% |
+| lookup K=8 | 12.3% | 12.0% | 13.4% | 13.1% | 12.6% | 12.7% |
+| misspecified K=16 | 74.9% | 74.6% | 73.2% | 72.7% | 63.0% | 14.9% |
+
+Stage 0 (zero-bit) elicitation gain, base greedy minus base sampled:
+  compressible K=4: greedy 25.5%, sampled 19.0%
+  compressible K=8: greedy 23.9%, sampled 18.3%
+  compressible K=16: greedy 26.1%, sampled 19.6%
+  compressible K=32: greedy 25.7%, sampled 19.4%
+  lookup K=8: greedy 12.5%, sampled 12.4%
+  misspecified K=16: greedy 23.9%, sampled 18.3%
+
+Ratios (baseline calls / BitCut calls; 4096 used as a lower bound when not reached):
+  K=8: vs grpo_sub 91.02x (need 3), vs es_sub 91.02x (need 2), vs passive 2.84x (need 1.5)
+  K=16: vs grpo_sub 32.00x (need 3), vs es_sub 32.00x (need 2), vs passive 2.00x (need 1.5)
+  K=32: vs grpo_sub 0.00x (need 3), vs es_sub 0.00x (need 2), vs passive 0.00x (need 1.5)
+
+Lookup: best end accuracy of any learner 14.7% (must be < 15.5%). Largest placebo gain over base +48.1 points (must be <= +3).
+BitCut amplification at its 90% checkpoint, per seed: {8: [2.81, 2.84, 2.78, 2.78, 2.65], 16: [2.66, 2.66, 2.57, 2.74, 2.54], 32: [nan, nan, nan, nan, nan]}
+
+VERDICT
+  P1 main claim (>=3x GRPO-sub, >=2x ES at every K>=8): FAIL
+  P2 active choice (>=1.5x passive at every K>=8):       FAIL
+  P3 controls (lookup at chance, placebo no gain):        FAIL
+  P4 amplification > 1 at BitCut's 90% point:            FAIL
+placebo change: mean -0.063 median -0.065  share>+3pts 0.11 share<-3pts 0.58 n=510
