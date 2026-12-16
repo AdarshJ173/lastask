@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="519.84pt" height="213.12pt" viewBox="0 0 519.84 213.12" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T07:54:06.134151</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 213.12 
+L 519.84 213.12 
+L 519.84 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 10.92384 83.1744 
+L 106.81056 83.1744 
+Q 114.54336 83.1744 114.54336 80.0424 
+L 114.54336 14.0616 
+Q 114.54336 10.9296 106.81056 10.9296 
+L 10.92384 10.9296 
+Q 3.19104 10.9296 3.19104 14.0616 
+L 3.19104 80.0424 
+Q 3.19104 83.1744 10.92384 83.1744 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #f3f3f3; stroke: #8a8a8a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 10.92384 191.7504 
+L 106.81056 191.7504 
+Q 114.54336 191.7504 114.54336 188.6184 
+L 114.54336 112.1976 
+Q 114.54336 109.0656 106.81056 109.0656 
+L 10.92384 109.0656 
+Q 3.19104 109.0656 3.19104 112.1976 
+L 3.19104 188.6184 
+Q 3.19104 191.7504 10.92384 191.7504 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #f3f3f3; stroke: #8a8a8a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 58.8672 82.506709 
+Q 58.8672 96.119968 58.8672 108.726996 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 60.4672 105.526996 
+L 58.8672 108.726996 
+L 57.2672 105.526996 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 160.42464 97.7904 
+L 266.62176 97.7904 
+Q 274.35456 97.7904 274.35456 94.6584 
+L 274.35456 14.0616 
+Q 274.35456 10.9296 266.62176 10.9296 
+L 160.42464 10.9296 
+Q 152.69184 10.9296 152.69184 14.0616 
+L 152.69184 94.6584 
+Q 152.69184 97.7904 160.42464 97.7904 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #e8f1fc; stroke: #257de0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 160.42464 191.7504 
+L 266.62176 191.7504 
+Q 274.35456 191.7504 274.35456 188.6184 
+L 274.35456 122.6376 
+Q 274.35456 119.5056 266.62176 119.5056 
+L 160.42464 119.5056 
+Q 152.69184 119.5056 152.69184 122.6376 
+L 152.69184 188.6184 
+Q 152.69184 191.7504 160.42464 191.7504 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #e8f1fc; stroke: #257de0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 111.413174 150.497464 
+Q 133.617162 152.495961 154.818971 154.404255 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 151.775285 152.523837 
+L 154.818971 154.404255 
+L 151.488425 155.710953 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 213.5232 97.12016 
+Q 213.5232 108.647406 213.5232 119.168422 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 215.1232 115.968422 
+L 213.5232 119.168422 
+L 211.9232 115.968422 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 325.39104 191.7504 
+L 405.81216 191.7504 
+Q 413.54496 191.7504 413.54496 188.6184 
+L 413.54496 122.6376 
+Q 413.54496 119.5056 405.81216 119.5056 
+L 325.39104 119.5056 
+Q 317.65824 119.5056 317.65824 122.6376 
+L 317.65824 188.6184 
+Q 317.65824 191.7504 325.39104 191.7504 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #fdeee6; stroke: #f47230; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 271.227836 154.584 
+Q 296.003707 154.584 319.773348 154.584 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 316.573348 152.984 
+L 319.773348 154.584 
+L 316.573348 156.184 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 365.085193 120.323463 
+Q 332.816525 67.431027 272.221716 60.837499 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 275.229858 62.774269 
+L 272.221716 60.837499 
+L 275.576018 59.593047 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 325.39104 83.1744 
+L 405.81216 83.1744 
+Q 413.54496 83.1744 413.54496 80.0424 
+L 413.54496 14.0616 
+Q 413.54496 10.9296 405.81216 10.9296 
+L 325.39104 10.9296 
+Q 317.65824 10.9296 317.65824 14.0616 
+L 317.65824 80.0424 
+Q 317.65824 83.1744 325.39104 83.1744 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #e5f4e8; stroke: #008a17; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 271.227836 43.92 
+Q 296.003707 43.92 319.773348 43.92 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 316.573348 42.32 
+L 319.773348 43.92 
+L 316.573348 45.52 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 443.96064 137.4624 
+L 508.91616 137.4624 
+Q 516.64896 137.4624 516.64896 134.3304 
+L 516.64896 49.5576 
+Q 516.64896 46.4256 508.91616 46.4256 
+L 443.96064 46.4256 
+Q 436.22784 46.4256 436.22784 49.5576 
+L 436.22784 134.3304 
+Q 436.22784 137.4624 443.96064 137.4624 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #e5f4e8; stroke: #008a17; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 410.194835 48.723012 
+Q 424.885041 60.622899 438.793363 71.889417 
+" clip-path="url(#pc815eaa6a0)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 437.313943 68.631915 
+L 438.793363 71.889417 
+L 435.29971 71.118452 
+z
+" clip-path="url(#pc815eaa6a0)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="58.8672" y="23.1136" transform="rotate(-0 58.8672 23.1136)">Frozen base model</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(31.099333 31.3312)">Qwen2.5-0.5B-Instruct</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(37.003942 38.81895)">no weights change</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(30.708075 46.446809)">except a K-dim adapter</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(26.472864 54.425895)">ΔW = Σₖ θₖ uₖvₖᵀ on every</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(29.294114 61.697286)">mlp.down_proj (K ≤ 64)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="58.8672" y="121.2496" transform="rotate(-0 58.8672 121.2496)">Candidate pool</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(31.796544 129.332809)">8 sampled answers per</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(40.6892 136.936841)">prompt (T = 1)</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(25.614098 144.57995)">base score b = c·mean log p</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(24.131989 152.20495)">feature g = ∂ mean log p / ∂θ</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(35.415083 159.82995)">one backward gives</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(40.743528 167.45495)">all 8 answers' g</text>
+   </g>
+   <g id="text_5">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: start; fill: #666666" x="64.0224" y="96.9985" transform="rotate(-0 64.0224 96.9985)">sample once</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="213.5232" y="23.1136" transform="rotate(-0 213.5232 23.1136)">Particle posterior</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(179.124442 31.553755)">M = 1,024 particles θₘ ∈ ℝᴷ</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(196.03145 39.209255)">prior N(0, 3²I)</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(170.123606 46.450145)">q = 0.02 + 0.96·softmax(b + ⟨θ, g⟩)ₐ</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(176.124958 54.06895)">exact Bayes reweight per check</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(182.829716 61.696809)">ESS &lt; M/2 → resample +</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(185.710059 69.321809)">10 adaptive MH moves</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="213.5232" y="131.6896" transform="rotate(-0 213.5232 131.6896)">BALD query choice</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(189.491106 139.76995)">score every unasked</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(183.791419 147.39495)">(prompt, answer) pair by</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(193.569528 154.95895)">H[E q] − E H[q]</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(195.746466 162.647809)">(expected bits)</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(194.453552 170.904255)">ask the best one</text>
+   </g>
+   <g id="text_10">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: middle; fill: #666666" x="133.6176" y="148.775369" transform="rotate(-0 133.6176 148.775369)">b, g</text>
+   </g>
+   <g id="text_11">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: start; fill: #666666" x="218.6784" y="109.5265" transform="rotate(-0 218.6784 109.5265)">particles</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="365.6016" y="131.6896" transform="rotate(-0 365.6016 131.6896)">Verifier</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(345.138006 139.76995)">one binary check</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(348.194678 148.016864)">"is answer a to</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(342.859561 155.001364)">prompt x correct?"</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(346.593428 162.626364)">(person, prover,</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(347.0881 170.395286)">unit test, robot)</text>
+   </g>
+   <g id="text_14">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: middle; fill: #666666" x="296.0064" y="150.844931" transform="rotate(-0 296.0064 150.844931)">1 query</text>
+   </g>
+   <g id="text_15">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: middle; fill: #666666" x="333.3816" y="85.508969" transform="rotate(-0 333.3816 85.508969)">1 bit (y ∈ {0,1})</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="365.6016" y="23.1136" transform="rotate(-0 365.6016 23.1136)">Stop receipt</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(339.306788 31.196809)">stop when no unasked</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(348.179428 39.440864)">check is worth</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(345.733709 46.678895)">≥ 0.01 bits, or at</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(347.297788 54.06895)">the call budget;</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(343.640647 61.69395)">ledger of every bit</text>
+   </g>
+   <g id="text_18">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: middle; fill: #666666" x="296.0064" y="40.192916" transform="rotate(-0 296.0064 40.192916)">max info</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 7.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="476.4384" y="58.6096" transform="rotate(-0 476.4384 58.6096)">Deployed model</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(457.180033 66.692809)">base + posterior</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(460.000806 75.287614)">mean θ̄ in the</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(467.529064 81.942809)">adapter</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(476.4384 88.1467)"/>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(458.264689 97.192809)">measured: pick</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(456.344142 104.81495)">accuracy, greedy</text>
+    <text style="font-size: 6.1px; font-family: 'FreeSerif'; fill: #666666" transform="translate(450.808869 112.418981)">accuracy (McNemar)</text>
+   </g>
+  </g>
+  <g id="text_21">
+   <text style="font-size: 6.4px; font-family: 'FreeSerif'; text-anchor: middle; fill: #666666" x="259.92" y="207.828" transform="rotate(-0 259.92 207.828)">No backpropagation through the learner: the only gradients are the fixed features g, computed once.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc815eaa6a0">
+   <rect x="2.16" y="2.16" width="515.52" height="208.8"/>
+  </clipPath>
+ </defs>
+</svg>

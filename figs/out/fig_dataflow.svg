@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="519.84pt" height="162.72pt" viewBox="0 0 519.84 162.72" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T07:54:07.771970</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 162.72 
+L 519.84 162.72 
+L 519.84 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 9.8928 73.1232 
+L 75.87936 73.1232 
+Q 83.61216 73.1232 83.61216 70.7472 
+L 83.61216 12.7728 
+Q 83.61216 10.3968 75.87936 10.3968 
+L 9.8928 10.3968 
+Q 2.16 10.3968 2.16 12.7728 
+L 2.16 70.7472 
+Q 2.16 73.1232 9.8928 73.1232 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #f3f3f3; stroke: #8a8a8a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 95.46912 73.1232 
+L 161.45568 73.1232 
+Q 169.18848 73.1232 169.18848 70.7472 
+L 169.18848 12.7728 
+Q 169.18848 10.3968 161.45568 10.3968 
+L 95.46912 10.3968 
+Q 87.73632 10.3968 87.73632 12.7728 
+L 87.73632 70.7472 
+Q 87.73632 73.1232 95.46912 73.1232 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #fdeee6; stroke: #f47230; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 181.04544 73.1232 
+L 247.032 73.1232 
+Q 254.7648 73.1232 254.7648 70.7472 
+L 254.7648 12.7728 
+Q 254.7648 10.3968 247.032 10.3968 
+L 181.04544 10.3968 
+Q 173.31264 10.3968 173.31264 12.7728 
+L 173.31264 70.7472 
+Q 173.31264 73.1232 181.04544 73.1232 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #fdeee6; stroke: #f47230; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 266.62176 73.1232 
+L 332.60832 73.1232 
+Q 340.34112 73.1232 340.34112 70.7472 
+L 340.34112 12.7728 
+Q 340.34112 10.3968 332.60832 10.3968 
+L 266.62176 10.3968 
+Q 258.88896 10.3968 258.88896 12.7728 
+L 258.88896 70.7472 
+Q 258.88896 73.1232 266.62176 73.1232 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #fdeee6; stroke: #f47230; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 352.19808 73.1232 
+L 418.18464 73.1232 
+Q 425.91744 73.1232 425.91744 70.7472 
+L 425.91744 12.7728 
+Q 425.91744 10.3968 418.18464 10.3968 
+L 352.19808 10.3968 
+Q 344.46528 10.3968 344.46528 12.7728 
+L 344.46528 70.7472 
+Q 344.46528 73.1232 352.19808 73.1232 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #f3f3f3; stroke: #8a8a8a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 437.7744 73.1232 
+L 503.76096 73.1232 
+Q 511.49376 73.1232 511.49376 70.7472 
+L 511.49376 12.7728 
+Q 511.49376 10.3968 503.76096 10.3968 
+L 437.7744 10.3968 
+Q 430.0416 10.3968 430.0416 12.7728 
+L 430.0416 70.7472 
+Q 430.0416 73.1232 437.7744 73.1232 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #e8f1fc; stroke: #257de0; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 80.487827 41.76 
+Q 85.67299 41.76 89.851923 41.76 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 86.651923 40.16 
+L 89.851923 41.76 
+L 86.651923 43.36 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 166.064147 41.76 
+Q 171.24931 41.76 175.428243 41.76 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 172.228243 40.16 
+L 175.428243 41.76 
+L 172.228243 43.36 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 251.640467 41.76 
+Q 256.82563 41.76 261.004563 41.76 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 257.804563 40.16 
+L 261.004563 41.76 
+L 257.804563 43.36 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 337.216787 41.76 
+Q 342.40195 41.76 346.580883 41.76 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 343.380883 40.16 
+L 346.580883 41.76 
+L 343.380883 43.36 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 422.793107 41.76 
+Q 427.97827 41.76 432.157203 41.76 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 428.957203 40.16 
+L 432.157203 41.76 
+L 428.957203 43.36 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 352.19808 155.4912 
+L 418.18464 155.4912 
+Q 425.91744 155.4912 425.91744 153.1152 
+L 425.91744 98.3088 
+Q 425.91744 95.9328 418.18464 95.9328 
+L 352.19808 95.9328 
+Q 344.46528 95.9328 344.46528 98.3088 
+L 344.46528 153.1152 
+Q 344.46528 155.4912 352.19808 155.4912 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #e5f4e8; stroke: #008a17; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 437.7744 155.4912 
+L 503.76096 155.4912 
+Q 511.49376 155.4912 511.49376 153.1152 
+L 511.49376 98.3088 
+Q 511.49376 95.9328 503.76096 95.9328 
+L 437.7744 95.9328 
+Q 430.0416 95.9328 430.0416 98.3088 
+L 430.0416 153.1152 
+Q 430.0416 155.4912 437.7744 155.4912 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #fdeee6; stroke: #f47230; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 448.786006 72.397098 
+Q 419.872263 90.792875 387.162624 96.838426 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 390.600123 97.830189 
+L 387.162624 96.838426 
+L 390.018534 94.683484 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 481.5936 72.854895 
+Q 481.5936 86.112705 481.5936 98.364285 
+" clip-path="url(#pa7356e306b)" style="fill: none; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 483.1936 95.164285 
+L 481.5936 98.364285 
+L 479.9936 95.164285 
+z
+" clip-path="url(#pa7356e306b)" style="fill: #666666; stroke: #666666; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="42.88608" y="20.7488" transform="rotate(-0 42.88608 20.7488)">GSM8K</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(23.882369 26.912006)">train: 4,608 rows</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(17.644432 33.831272)">(pool 4,096 + val 512)</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(25.184463 41.13885)">test: 1,319 rows</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="128.4624" y="20.7488" transform="rotate(-0 128.4624 20.7488)">gpu.py gen</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(103.072908 26.68935)">greedy baseline on test</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(104.147892 33.817022)">8 samples per prompt</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(104.577173 40.942022)">T=1, top-p 1, top-k 0</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(111.014166 48.645483)">400 new tokens</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="214.03872" y="20.7488" transform="rotate(-0 214.03872 20.7488)">Verifier</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(192.427259 26.794889)">last \boxed{} or last</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(196.130923 33.81435)">number vs gold;</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(198.309837 40.93935)">labels y for all</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(196.715618 48.287006)">47,416 answers</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="299.61504" y="20.7488" transform="rotate(-0 299.61504 20.7488)">gpu.py feats</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(274.975454 26.68935)">per-answer sum log p,</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(277.395282 33.81435)">length, and gradient</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(280.793017 41.890983)">G ∈ ℝ⁶⁴ of mean</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(280.571251 48.06435)">log p wrt adapter</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="385.19136" y="20.7488" transform="rotate(-0 385.19136 20.7488)">feats.npz</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(363.092282 27.270483)">the whole world the</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(365.76193 34.395483)">CPU learners see</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(362.969821 41.056022)">(committed, ~MBs)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="470.76768" y="20.7488" transform="rotate(-0 470.76768 20.7488)">CPU learners</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(445.901875 26.68935)">BitCut, passive Bayes,</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(448.354657 33.817022)">GRPO, ES, placebo</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(448.429914 40.93935)">pre-registered seeds</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(457.419883 48.06435)">and budgets</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="385.19136" y="106.2848" transform="rotate(-0 385.19136 106.2848)">Report</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(359.395743 112.786444)">PREREGISTRATION</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(366.700649 119.943061)">criteria P1 to P4</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(367.469258 126.47535)">scored by script</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(365.759704 134.181483)">→ RESULTS.md</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'FreeSerif'; text-anchor: middle; fill: #191919" x="470.76768" y="106.2848" transform="rotate(-0 470.76768 106.2848)">gpu.py evalt</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(449.646508 112.818061)">load θ into the real</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(446.073766 119.35035)">model, greedy on test,</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(450.492157 127.056483)">McNemar vs base</text>
+    <text style="font-size: 5.7px; font-family: 'FreeSerif'; fill: #666666" transform="translate(453.353735 133.717022)">(transfer test T)</text>
+   </g>
+   <g id="text_17">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: middle; fill: #666666" x="407.10096" y="83.348" transform="rotate(-0 407.10096 83.348)">runs.csv</text>
+   </g>
+   <g id="text_18">
+    <text style="font-style: italic; font-size: 5.9px; font-family: 'FreeSerif'; text-anchor: start; fill: #666666" x="484.1712" y="84.932" transform="rotate(-0 484.1712 84.932)">θ (JSON)</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 6.4px; font-family: 'FreeSerif'; text-anchor: start; fill: #f47230" x="7.3152" y="113.04" transform="rotate(-0 7.3152 113.04)">GPU (one RTX 4090)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 6.4px; font-family: 'FreeSerif'; text-anchor: start; fill: #257de0" x="7.3152" y="127.296" transform="rotate(-0 7.3152 127.296)">CPU (NumPy)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 6.4px; font-family: 'FreeSerif'; text-anchor: start; fill: #8a8a8a" x="7.3152" y="141.552" transform="rotate(-0 7.3152 141.552)">data / outputs</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa7356e306b">
+   <rect x="2.16" y="2.16" width="515.52" height="158.4"/>
+  </clipPath>
+ </defs>
+</svg>
