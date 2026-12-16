@@ -4,507 +4,294 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Counting the Bits: LastAsk and BitCut (slides)</title>
-<meta name="description" content="Presentation deck for LastAsk and BitCut: an exact stopping receipt for binary feedback (2.81 questions instead of 16 on MovieLens 1M) and a pre-registered test of Bayesian subspace post-training (23x to 91x fewer verifier calls than tuned GRPO and ES in a toy world; active query choice added only 1.4x to 2x).">
+<meta name="description" content="Ten slides on LastAsk and BitCut: an exact stopping rule that asks 2.81 questions instead of 16, and a pre-registered test of Bayesian post-training that won in a toy world and failed on a real model.">
 <meta name="author" content="A. Adarsh Jagannath">
-<meta name="theme-color" content="#F5F0E6">
+<meta name="theme-color" content="#FBFAF7">
 <style>
 /*FONTS*/
 :root{
-  --paper:#F5F0E6; --letterbox:#E7DFD0; --card:#FBF8F2; --card-2:#F0E9DD;
-  --ink:#191612; --ink-2:#4F483F; --ink-3:#857C70; --line:#D8CEBE; --line-2:#E6DED1;
-  --terra:#B8461F; --terra-deep:#9C3814; --terra-soft:#F2DBCE; --clay:#D99368;
-  --slate:#3C6382; --sage:#6E8A5C; --stone:#A1978A;
-  --good:#2D7044; --good-soft:#DDEBDD; --bad:#A6301C; --bad-soft:#F4DCD3; --amber:#8F620E; --amber-soft:#F5E8C8;
-  --display:"Inter Display","Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --sans:"Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --serif:"Iowan Old Style","Charter","Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
-  --ease:cubic-bezier(.2,.75,.15,1);
+  --bg:#FBFAF7; --frame:#ECE8E1; --ink:#111010; --ink-2:#4A4743; --ink-3:#8E8983; --line:#E4DFD7; --tile:#F3F0EA;
+  --hot:#E8471B; --hot-soft:#FDE6DC; --ok:#16864A; --ok-soft:#DFF2E6; --no:#D3311B; --no-soft:#FCE1DC;
+  --f:"Inter Display","Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --t:"Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --e:cubic-bezier(.2,.8,.15,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--letterbox);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body{font-family:var(--sans);color:var(--ink);font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--frame);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{font-family:var(--t);color:var(--ink);font-feature-settings:"cv11" 1;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 #viewport{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center center;background:var(--paper);box-shadow:0 30px 80px -30px rgba(60,40,20,.35),0 2px 8px rgba(60,40,20,.08);overflow:hidden;border-radius:6px}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:20;opacity:.32;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .18  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-#progress{position:absolute;left:0;top:0;height:4px;background:var(--terra);z-index:15;transition:width .5s var(--ease)}
+#stage{position:relative;width:1600px;height:900px;flex:none;background:var(--bg);overflow:hidden;box-shadow:0 30px 80px -34px rgba(40,30,20,.35)}
+#progress{position:absolute;left:0;top:0;height:6px;background:var(--hot);z-index:5;transition:width .45s var(--e)}
 
-.slide{position:absolute;inset:0;padding:92px 112px 96px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s var(--ease),transform .55s var(--ease),visibility 0s linear .55s}
-.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .55s var(--ease),visibility 0s}
-.slide.past{transform:translateX(-24px)}
-.foot{position:absolute;left:112px;right:112px;bottom:38px;display:flex;justify-content:space-between;align-items:center;font:500 17px/1 var(--sans);color:var(--ink-3);letter-spacing:.01em}
-.foot b{font-weight:600;color:var(--ink-2)}
-.eyebrow{font:600 18px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--terra-deep);margin:0 0 26px;display:flex;align-items:center;gap:14px}
-.eyebrow::before{content:"";width:34px;height:2px;background:var(--terra)}
-h1,h2{font-family:var(--display);color:var(--ink);margin:0}
-h1,h2,h3,h4,p,li,dd,dt,.eyebrow,.byline,svg text{font-feature-settings:"cv11" 1}
-h1{font-weight:600;font-size:132px;line-height:.95;letter-spacing:-.045em}
-h2{font-weight:600;font-size:66px;line-height:1.04;letter-spacing:-.032em;max-width:1300px}
-h2 em,h1 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--terra-deep)}
-.sub{font:400 28px/1.42 var(--sans);color:var(--ink-2);margin:22px 0 0;max-width:1180px}
-.sub b{color:var(--ink);font-weight:600}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
-.row{display:flex;gap:40px}
-.col{flex:1;min-width:0}
-.card{background:var(--card);border:1px solid var(--line-2);border-radius:18px;padding:34px 36px}
-.small{font:400 21px/1.45 var(--sans);color:var(--ink-3)}
-.note{font:400 22px/1.45 var(--sans);color:var(--ink-3);margin-top:22px}
-.note b{color:var(--ink-2);font-weight:600}
-.big{font:600 96px/.95 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.k{font-family:var(--serif);font-style:italic}
-.chip{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:9px 13px 8px;border-radius:7px}
-.chip.pass{background:var(--good-soft);color:var(--good)} .chip.fail{background:var(--bad-soft);color:var(--bad)} .chip.run{background:var(--amber-soft);color:var(--amber)}
-.chip.run::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.25}}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
-.legend{display:flex;gap:30px;font:500 21px/1 var(--sans);color:var(--ink-2);flex-wrap:wrap}
-.legend span{display:inline-flex;align-items:center;gap:10px}
-.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
-svg text{font-family:var(--sans)}
+.slide{position:absolute;inset:0;padding:96px 120px 90px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .35s var(--e),visibility 0s linear .35s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .35s var(--e),visibility 0s}
+.pg{position:absolute;right:120px;bottom:44px;font:600 20px/1 var(--t);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.src{position:absolute;left:120px;bottom:44px;font:500 18px/1 var(--t);color:var(--ink-3)}
 
-/* reveal */
-.rv{opacity:0;transform:translateY(16px)}
-.slide.active .rv{animation:rv .75s var(--ease) both;animation-delay:calc(var(--i,0) * 85ms + 120ms)}
-@keyframes rv{to{opacity:1;transform:none}}
-.slide.active .grow-x{animation:gx 1s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms + 350ms);transform-origin:left center}
-@keyframes gx{from{transform:scaleX(0)}}
-.slide.active .grow-y{animation:gy .9s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms + 350ms);transform-box:fill-box;transform-origin:center bottom}
-@keyframes gy{from{transform:scaleY(0)}}
-.slide.active .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s var(--ease) both;animation-delay:calc(var(--i,0) * 120ms + 300ms)}
-@keyframes draw{to{stroke-dashoffset:0}}
-.slide.active .fade{animation:fd .6s ease both;animation-delay:calc(var(--i,0) * 120ms + 1100ms)}
-@keyframes fd{from{opacity:0}}
+.k{font:700 22px/1 var(--t);letter-spacing:.16em;text-transform:uppercase;color:var(--hot);margin:0 0 28px}
+h1,h2{font-family:var(--f);font-weight:700;margin:0;color:var(--ink)}
+h1{font-size:200px;line-height:.9;letter-spacing:-.05em}
+h2{font-size:88px;line-height:1;letter-spacing:-.04em;max-width:1360px}
+.hot{color:var(--hot)} .ok{color:var(--ok)} .no{color:var(--no)} .dim{color:var(--ink-3)}
+.lead{font:500 40px/1.3 var(--t);color:var(--ink-2);margin:34px 0 0;max-width:1200px}
+.n{font-family:var(--f);font-weight:700;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:.85}
+.fill{flex:1;display:flex;align-items:center}
 
-/* title */
-.s-title{padding-top:120px}
-.s-title .lede{font:400 32px/1.4 var(--sans);color:var(--ink-2);max-width:860px;margin:34px 0 0}
-.qrow{display:flex;gap:12px;margin-top:64px;align-items:flex-end}
-.q{width:46px;height:46px;border-radius:9px;border:2px solid var(--line);background:transparent}
-.q.on{background:var(--terra);border-color:var(--terra)}
-.q.part{background:linear-gradient(90deg,var(--terra) 81%,transparent 81%);border-color:var(--terra)}
-.qcap{font:500 21px/1.3 var(--sans);color:var(--ink-3);margin-top:18px}
-.qcap b{color:var(--terra-deep);font-weight:600}
-.byline{position:absolute;left:112px;bottom:96px;font:500 22px/1.5 var(--sans);color:var(--ink-2)}
-.byline span{color:var(--ink-3)}
-.hint{position:absolute;right:112px;bottom:96px;font:500 18px/1 var(--sans);color:var(--ink-3);display:flex;gap:10px;align-items:center}
-.key{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;font:600 17px/1 var(--sans);color:var(--ink-2);background:var(--card)}
+.rv{opacity:0;transform:translateY(22px)}
+.active .rv{opacity:1;transform:none;transition:opacity .6s var(--e) calc(var(--i,0)*110ms + 120ms),transform .7s var(--e) calc(var(--i,0)*110ms + 120ms)}
+@media (prefers-reduced-motion:reduce){ .rv,.active .rv{opacity:1;transform:none;transition:none} .slide{transition:none} .bar i{transition:none!important} }
 
-/* three cards */
-.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
-.tri .card h3{font:600 34px/1.1 var(--display);letter-spacing:-.02em;margin:0 0 14px}
-.tri .card p{font:400 23px/1.45 var(--sans);color:var(--ink-2);margin:0}
-.trend{font:600 22px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:26px;display:flex;align-items:center;gap:10px}
-.trend.down{color:var(--good)} .trend.flat{color:var(--terra-deep)}
-.card.hot{background:var(--terra-soft);border-color:#E9C3AF}
-.kicker{margin-top:48px;font:500 30px/1.35 var(--sans);color:var(--ink)}
-.kicker em{font-family:var(--serif);font-style:italic;color:var(--terra-deep)}
+.boxes{display:flex;gap:14px;margin-top:70px}
+.boxes span{width:62px;height:62px;border-radius:12px;border:3px solid var(--line)}
+.boxes span.on{background:var(--hot);border-color:var(--hot)}
+.cap{font:500 30px/1.3 var(--t);color:var(--ink-2);margin-top:22px}
+.cap b{color:var(--hot)}
+.by{position:absolute;left:120px;bottom:44px;font:600 22px/1 var(--t);color:var(--ink-2)}
+.by span{color:var(--ink-3);font-weight:500}
 
-/* two experiments */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:52px}
-.duo .card{padding:40px 42px;display:flex;flex-direction:column;gap:18px}
-.duo .name{font:600 54px/1 var(--display);letter-spacing:-.035em}
-.duo .name small{display:block;font:600 17px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px}
-.duo .qq{font:400 31px/1.3 var(--serif);font-style:italic;color:var(--terra-deep)}
-.duo p{font:400 23px/1.45 var(--sans);color:var(--ink-2);margin:0}
-.duo .meta{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);font:500 20px/1.4 var(--sans);color:var(--ink-3)}
+.three{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:28px;width:100%}
+.three>div{border-radius:26px;background:var(--tile);padding:44px 44px 48px}
+.three .w{font:700 58px/1 var(--f);letter-spacing:-.035em}
+.three .a{font:700 120px/1 var(--f);margin-top:26px;letter-spacing:-.04em}
+.three .s{font:500 28px/1.3 var(--t);color:var(--ink-2);margin-top:18px}
+.hotbox{background:var(--hot)!important;color:#fff}
+.hotbox .s{color:#fff!important;opacity:.92}
 
-/* receipt */
-.formula{font:500 30px/1.5 var(--sans);color:var(--ink)}
-.formula .t{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;align-items:baseline}
-.formula .lab{font:700 17px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:8px 10px 7px;border-radius:6px;text-align:center}
-.lab.y{background:var(--good-soft);color:var(--good)} .lab.n{background:var(--bad-soft);color:var(--bad)} .lab.a{background:var(--amber-soft);color:var(--amber)}
-.ex{margin-top:34px;padding:24px 28px;border-left:4px solid var(--terra);background:var(--card);border-radius:0 14px 14px 0;font:400 23px/1.5 var(--sans);color:var(--ink-2)}
-.ex b{color:var(--ink);font-weight:600}
+.eq{display:flex;align-items:flex-start;gap:34px;width:100%}
+.eq .term{text-align:center}
+.eq .sym{font:700 170px/1 var(--f);letter-spacing:-.04em}
+.eq .op{font:500 130px/1 var(--f);color:var(--ink-3);padding-top:18px;white-space:nowrap}
+.eq .lab{font:600 28px/1.25 var(--t);color:var(--ink-2);margin-top:20px;max-width:300px}
+.eq .stop{background:var(--ok);color:#fff;border-radius:28px;padding:30px 44px 32px;margin-left:16px}
+.eq .stop .sym{font-size:110px}
+.eq .stop .lab{color:#fff;margin-top:8px}
+.note{font:500 32px/1.35 var(--t);color:var(--ink-2);border-left:8px solid var(--hot);padding:6px 0 6px 30px;max-width:1240px}
+.note b{color:var(--ink)}
 
-/* hbar */
-.hb{display:grid;grid-template-columns:380px 1fr 140px;gap:16px 26px;align-items:center;font:500 23px/1.2 var(--sans)}
-.hb .lbl{color:var(--ink-2);text-align:right}
-.hb .lbl.hi{color:var(--terra-deep);font-weight:600}
-.hb .track{position:relative;height:40px}
-.hb .bar{height:100%;border-radius:0 8px 8px 0;background:var(--stone);display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font:600 20px/1 var(--sans);min-width:4px}
-.hb .bar.hi{background:var(--terra)}
-.hb .bar.out{justify-content:flex-start;padding:0}
-.hb .bar.out span{position:absolute;left:calc(var(--w) + 12px);color:var(--ink-2)}
-.hb .acc{font:600 23px/1 var(--sans);color:var(--ink);text-align:right}
-.hb .hd{font:600 16px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.hb .axis{grid-column:2;display:flex;justify-content:space-between;font:500 17px/1 var(--sans);color:var(--ink-3);border-top:1px solid var(--line);padding-top:10px}
-.side-stat .big{color:var(--terra-deep)}
-.side-stat .l{font:500 23px/1.35 var(--sans);color:var(--ink-2);margin-top:14px}
+.res{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:end;width:100%}
+.res .big{font-size:330px;color:var(--hot)}
+.res .of{font:700 50px/1.1 var(--f);letter-spacing:-.03em;margin-top:14px}
+.res .acc{font:600 30px/1.3 var(--t);color:var(--ink-2);padding-bottom:8px}
+.res .acc .n{font-size:110px;color:var(--ink);display:block;margin-bottom:16px}
+.warn{margin-top:56px;background:var(--hot-soft);border-radius:22px;padding:28px 36px;font:500 32px/1.35 var(--t);color:var(--ink);display:flex;gap:22px;align-items:center}
+.warn .tag{flex:none;font:800 20px/1 var(--t);letter-spacing:.14em;text-transform:uppercase;background:var(--hot);color:#fff;padding:12px 16px;border-radius:10px}
 
-/* objection */
-.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:34px;align-items:stretch;margin-top:50px}
-.vs .card{text-align:left}
-.vs .who{font:600 17px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:22px}
-.vs .nums{display:flex;gap:48px}
-.vs .nums div .big{font-size:84px}
-.vs .nums div .l{font:500 20px/1.3 var(--sans);color:var(--ink-3);margin-top:10px}
-.vs .mid{display:grid;place-items:center;font:400 italic 40px/1 var(--serif);color:var(--ink-3)}
+.loop{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:stretch;width:100%}
+.loop .st{background:var(--tile);border-radius:26px;padding:44px 40px;min-height:320px}
+.loop .st .num{font:700 30px/1 var(--t);opacity:.6}
+.loop .st .big{font:700 62px/1.02 var(--f);letter-spacing:-.035em;margin-top:22px}
+.loop .st .s{font:500 27px/1.3 var(--t);margin-top:18px;opacity:.85}
+.loop .ar{font:700 54px/1 var(--f);color:var(--ink-3);display:flex;align-items:center;justify-content:center}
 
-/* loop diagram */
-.loop{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:56px;position:relative}
-.step{position:relative;padding:0 18px}
-.step .n{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:600 24px/1 var(--display);background:var(--card);border:2px solid var(--line);color:var(--ink-2);position:relative;z-index:2}
-.step.key-step .n{background:var(--terra);border-color:var(--terra);color:#fff}
-.step h4{font:600 27px/1.15 var(--display);letter-spacing:-.015em;margin:24px 0 10px}
-.step p{font:400 20px/1.42 var(--sans);color:var(--ink-2);margin:0}
-.loop::before{content:"";position:absolute;left:47px;right:calc(20% - 47px);top:29px;height:2px;background:var(--line);z-index:1}
-.back{margin:40px 18px 0;padding:18px 24px;border:1.5px dashed #D9B7A4;border-radius:14px;font:500 22px/1.4 var(--sans);color:var(--ink-2);display:flex;gap:16px;align-items:center}
-.back svg{flex:none}
-.back b{color:var(--terra-deep)}
+.ps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;width:100%}
+.p{border-radius:24px;padding:34px 32px 36px;background:var(--tile)}
+.p .top{display:flex;justify-content:space-between;align-items:center}
+.p .id{font:700 64px/1 var(--f);letter-spacing:-.03em}
+.p .v{font:800 22px/1 var(--t);letter-spacing:.12em;padding:11px 14px;border-radius:10px;color:#fff}
+.p.ok .v{background:var(--ok)} .p.no .v{background:var(--no)} .p.ok{background:var(--ok-soft)} .p.no{background:var(--no-soft)}
+.p .what{font:700 32px/1.15 var(--f);margin-top:26px;letter-spacing:-.02em}
+.p .s{font:500 24px/1.3 var(--t);color:var(--ink-2);margin-top:12px}
+.after{margin-top:46px;font:600 36px/1.3 var(--t);color:var(--ink)}
+.after .arrow{color:var(--hot)}
 
-/* criteria grid */
-.crit{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
-.crit .card{padding:28px 28px 30px}
-.crit .id{font:600 46px/1 var(--display);letter-spacing:-.03em;color:var(--terra-deep)}
-.crit h4{font:600 24px/1.2 var(--display);margin:14px 0 10px}
-.crit p{font:400 19.5px/1.42 var(--sans);color:var(--ink-2);margin:0}
-.facts{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
-.facts span{font:500 18.5px/1 var(--sans);color:var(--ink-2);background:var(--card-2);border-radius:999px;padding:11px 16px}
+.duo{display:grid;grid-template-columns:1fr 470px;gap:70px;align-items:center;width:100%}
+.bars{display:flex;flex-direction:column;gap:24px}
+.bar{display:grid;grid-template-columns:270px 1fr;align-items:center;gap:24px}
+.bar .nm{font:600 30px/1.1 var(--t);text-align:right;color:var(--ink-2)}
+.bar .tr{position:relative;height:72px}
+.bar i{display:flex;align-items:center;height:100%;border-radius:12px;width:0;transition:width 1s var(--e) .35s;font:700 36px/1 var(--f);font-style:normal;padding-left:22px;white-space:nowrap;overflow:visible}
+.active .bar i{width:var(--w)}
+.bar.me .nm{color:var(--hot)}
+.bar.me i{background:var(--hot);color:#fff}
+.bar.pb i{background:#F6BDA7;color:var(--ink)}
+.bar.bl i{background:repeating-linear-gradient(-45deg,#D9D3CA 0 10px,#E9E4DC 10px 20px);color:var(--ink)}
+.axis{display:grid;grid-template-columns:270px 1fr;gap:24px;font:500 22px/1 var(--t);color:var(--ink-3)}
+.side .n{font-size:128px;white-space:nowrap;color:var(--hot)}
+.side .s{font:600 34px/1.25 var(--t);margin-top:22px}
+.side .d{font:500 26px/1.3 var(--t);color:var(--ink-3);margin-top:14px}
 
-/* verdict */
-.ver{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:40px}
-.ver .card{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;padding:28px 32px;align-items:start;align-content:start}
-.ver .card.f .chip{background:#fff6f2}
-.ver .card .chip{grid-row:span 2;margin-top:6px}
-.ver h4{font:600 27px/1.2 var(--display);margin:0}
-.ver p{font:400 21px/1.42 var(--sans);color:var(--ink-2);margin:0}
-.ver .card.f{background:var(--bad-soft);border-color:#EBC4B8}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%}
+.p2 .c{background:var(--tile);border-radius:26px;padding:40px 38px}
+.p2 .row{display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+.p2 .n{font-size:104px}
+.p2 .n.sm{font-size:62px}
+.p2 .vs{font:600 40px/1 var(--f);color:var(--ink-3)}
+.p2 .s{font:700 32px/1.25 var(--f);margin-top:26px;letter-spacing:-.015em}
+.p2 .d{font:500 24px/1.35 var(--t);color:var(--ink-2);margin-top:10px}
+.chips{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.chip{font:800 22px/1 var(--t);letter-spacing:.08em;padding:14px 18px;border-radius:12px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.no{background:var(--no-soft);color:var(--no)}
 
-/* decomposition */
-.dec{display:grid;grid-template-columns:1.25fr 220px 1fr 220px 1fr;align-items:start;margin-top:64px}
-.dec .m{text-align:center}
-.dec .m .big{font-size:100px}
-.dec .m .l{font:500 23px/1.3 var(--sans);color:var(--ink-2);margin-top:14px}
-.dec .m .s{font:400 19px/1.3 var(--sans);color:var(--ink-3);margin-top:6px}
-.dec .arr{text-align:center;padding-top:6px}
-.dec .arr .x{font:600 44px/1 var(--display);letter-spacing:-.02em}
-.dec .arr .w{font:500 19px/1.3 var(--sans);color:var(--ink-2);margin-top:10px}
-.dec .arr svg{display:block;margin:14px auto}
+.keep{display:flex;flex-direction:column;gap:30px;margin-top:76px}
+.keep>div{display:grid;grid-template-columns:64px 1fr;gap:16px;font:600 42px/1.25 var(--t);align-items:baseline}
+.keep .m{font:800 40px/1 var(--f)}
+.url{position:absolute;left:120px;bottom:44px;font:700 30px/1 var(--t);color:var(--hot)}
 
-/* limits */
-.lim{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;margin-top:44px}
-.lim .card{padding:28px 32px}
-.lim h4{font:600 27px/1.2 var(--display);margin:0 0 10px}
-.lim p{font:400 21px/1.45 var(--sans);color:var(--ink-2);margin:0}
-
-/* phase 2 */
-.p2{display:grid;grid-template-columns:1.05fr 1fr;gap:34px;margin-top:40px;flex:1;min-height:0}
-.spec{display:grid;grid-template-columns:200px 1fr;gap:16px 20px;font:400 22px/1.35 var(--sans);color:var(--ink-2)}
-.spec dt{font:600 16px/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.spec dd{margin:0;color:var(--ink)}
-.pending{border:2px dashed var(--line);border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:40px 44px;gap:18px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(216,206,190,.22) 14px 28px)}
-.pending h4{font:600 34px/1.15 var(--display);margin:0;letter-spacing:-.02em}
-.pending p{font:400 22px/1.45 var(--sans);color:var(--ink-2);margin:0}
-.p2crit{list-style:none;padding:0;margin:0;display:grid;gap:12px;font:400 21px/1.35 var(--sans);color:var(--ink-2)}
-.p2crit li{display:grid;grid-template-columns:44px 1fr;gap:8px}
-.p2crit b{color:var(--ink);font-weight:600}
-
-/* close */
-.s-close h1{font-size:118px}
-.links{display:flex;gap:14px;margin-top:56px;flex-wrap:wrap}
-.links span{font:500 20px/1 var(--sans);padding:15px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line-2);color:var(--ink-2)}
-.links span b{color:var(--ink);font-weight:600}
-.url{margin-top:46px;font:600 34px/1 var(--display);letter-spacing:-.01em;color:var(--terra-deep)}
-
-/* chrome */
-#ui{position:fixed;right:16px;top:14px;display:flex;gap:8px;z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
-body.mouse #ui,#ui:focus-within{opacity:1;pointer-events:auto}
-#ui button{appearance:none;border:1px solid rgba(0,0,0,.12);background:rgba(251,248,242,.92);color:#4F483F;font:600 14px/1 var(--sans);height:34px;min-width:34px;padding:0 10px;border-radius:8px;cursor:pointer}
-#ui button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+#ui{position:fixed;right:18px;top:16px;display:flex;gap:10px;z-index:30;opacity:0;transition:opacity .3s}
+body.mouse #ui{opacity:1}
+#ui button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 20px/1 var(--t);cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-@media (prefers-reduced-motion: reduce){
-  .slide,.slide.active{transition:none;transform:none}
-  .rv,.slide.active .rv,.slide.active .grow-x,.slide.active .grow-y,.slide.active .draw,.slide.active .fade{animation:none;opacity:1;transform:none;stroke-dashoffset:0}
-  .chip.run::before{animation:none}
-}
 @media print{
   @page{size:1600px 900px;margin:0}
-  html,body{overflow:visible;height:auto;background:#fff}
-  #viewport{position:static;display:block}
-  #stage{transform:none!important;box-shadow:none;border-radius:0;width:auto;height:auto;overflow:visible;background:none}
-  #stage::after,#progress,#ui{display:none}
-  .slide{position:relative;width:1600px;height:900px;opacity:1;visibility:visible;transform:none;background:var(--paper);page-break-after:always;break-after:page;overflow:hidden}
-  .rv{opacity:1;transform:none}
+  html,body{overflow:visible;background:#fff}
+  #viewport{position:static;display:block} #stage{transform:none!important;box-shadow:none;width:auto;height:auto;overflow:visible;background:none}
+  .slide{position:relative;width:1600px;height:900px;opacity:1;visibility:visible;page-break-after:always;background:var(--bg)}
+  .rv{opacity:1;transform:none} .bar i{width:var(--w)} #ui,#progress,.pg{display:none}
 }
 </style>
 </head>
 <body>
-<div id="viewport"><main id="stage" aria-roledescription="slide deck" aria-label="Counting the Bits: LastAsk and BitCut">
+<div id="viewport"><main id="stage">
 <div id="progress"></div>
 
-<!-- 1 -->
-<section class="slide s-title" data-title="Title">
-  <p class="eyebrow rv">Pre-registered research · December 2026</p>
-  <h1 class="rv">Counting<br>the <em>bits.</em></h1>
-  <p class="lede rv">How little feedback does a model really need? Two experiments, every check written down before it ran, failures included.</p>
-  <div class="rv">
-    <div class="qrow" aria-hidden="true">
-      <i class="q on"></i><i class="q on"></i><i class="q part"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i>
+<section class="slide" data-title="Counting the bits">
+  <div class="k rv">LastAsk + BitCut · pre-registered research</div>
+  <h1 class="rv">Counting<br>the <span class="hot">bits.</span></h1>
+  <div class="lead rv">How few yes/no answers does a model really need?</div>
+  <div class="boxes rv" aria-hidden="true">{{BOXES}}</div>
+  <div class="cap rv">16 questions on the table. LastAsk asked <b>{{LA_Q}}</b> on average, and proved it could stop.</div>
+  <div class="by">A. Adarsh Jagannath <span>· December 2026</span></div>
+</section>
+
+<section class="slide" data-title="The expensive part">
+  <div class="k rv">The problem</div>
+  <h2 class="rv">Compute gets cheaper.<br><span class="hot">Judgement doesn't.</span></h2>
+  <div class="fill"><div class="three">
+    <div class="rv"><div class="w">Compute</div><div class="a ok">↓</div><div class="s">Cheaper every year.</div></div>
+    <div class="rv"><div class="w">Data</div><div class="a ok">↓</div><div class="s">Synthetic, public, plentiful.</div></div>
+    <div class="rv hotbox"><div class="w">Each yes/no</div><div class="a">=</div><div class="s">A person, a prover or a lab test. Still slow and costly, every single time.</div></div>
+  </div></div>
+</section>
+
+<section class="slide" data-title="LastAsk: the rule">
+  <div class="k rv">Experiment 1 · LastAsk</div>
+  <h2 class="rv">Stop asking once the rest <span class="hot">can't change</span> the answer.</h2>
+  <div class="fill"><div class="eq">
+    <div class="term rv"><div class="sym">C</div><div class="lab">score from the answers read so far</div></div>
+    <div class="op rv">−</div>
+    <div class="term rv"><div class="sym hot">R</div><div class="lab">the most the unread answers could move it</div></div>
+    <div class="op rv">≥ 0</div>
+    <div class="term stop rv"><div class="sym">Stop</div><div class="lab">answer proven yes</div></div>
+  </div></div>
+  <div class="note rv">Same rule for no: C + R &lt; 0. <b>An exact proof, not a probability.</b></div>
+</section>
+
+<section class="slide" data-title="LastAsk: the result">
+  <div class="k rv">LastAsk · MovieLens 1M · {{LA_N}} decisions</div>
+  <div class="fill" style="flex-direction:column;align-items:stretch;justify-content:center">
+    <div class="res">
+      <div class="rv"><div class="n big">{{LA_Q}}</div><div class="of">questions instead of 16</div></div>
+      <div class="acc rv"><span class="n">{{LA_ACC}}%</span>accuracy, vs {{ALL_ACC}}% reading all 16</div>
     </div>
-    <p class="qcap">16 questions we could ask. LastAsk needed <b>2.81</b> on average, and proves when it can stop.</p>
+    <div class="warn rv"><span class="tag">Honest catch</span><span>Just keeping the 8 biggest weights gets <b>{{TOP8_Q}} questions at {{TOP8_ACC}}%</b>. It's a tie.</span></div>
   </div>
-  <div class="byline rv">A. Adarsh Jagannath <span>· github.com/AdarshJ173/lastask</span></div>
-  <!--TITLE_ART--><div class="hint rv"><span class="key">←</span><span class="key">→</span> or tap either side</div>
+  <div class="src">Source: README results table</div>
 </section>
 
-<!-- 2 -->
-<section class="slide" data-title="The scarce input">
-  <p class="eyebrow rv">The problem</p>
-  <h2 class="rv">The expensive part of teaching a model is no longer <em>the GPU.</em></h2>
-  <div class="tri">
-    <div class="card rv"><div class="trend down">↓ every year</div><h3>Compute</h3><p>Cheaper hardware, better kernels, more of it to rent.</p></div>
-    <div class="card rv"><div class="trend down">↓ every year</div><h3>Data</h3><p>Synthetic data, public corpora, models that write their own practice.</p></div>
-    <div class="card hot rv"><div class="trend flat">→ not falling</div><h3>Judgements</h3><p>A person rating an answer, a slow prover, a robot trial, a lab assay. Each still costs real time per call.</p></div>
-  </div>
-  <p class="kicker rv">Most post-training spends feedback by the step. These experiments <em>count it by the bit.</em></p>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b></span><span class="pg"></span></div>
+<section class="slide" data-title="BitCut: the idea">
+  <div class="k rv">Experiment 2 · BitCut</div>
+  <h2 class="rv">Train by <span class="hot">asking</span>, not by backprop.</h2>
+  <div class="fill"><div class="loop">
+    <div class="st rv"><div class="num">1</div><div class="big">1,024 guesses</div><div class="s">for a tiny adapter of 8 to 32 numbers</div></div>
+    <div class="ar rv">→</div>
+    <div class="st hotbox rv"><div class="num">2</div><div class="big">Ask the most useful yes/no</div><div class="s">the check the guesses disagree on most</div></div>
+    <div class="ar rv">→</div>
+    <div class="st rv"><div class="num">3</div><div class="big">Exact Bayes update</div><div class="s">repeat until the next check is worth under 0.01 bits</div></div>
+  </div></div>
 </section>
 
-<!-- 3 -->
-<section class="slide" data-title="Two experiments">
-  <p class="eyebrow rv">The plan</p>
-  <h2 class="rv">Two questions. Two experiments.</h2>
-  <div class="duo">
-    <div class="card rv">
-      <div class="name"><small>Experiment 1</small>LastAsk</div>
-      <div class="qq">“When can we stop asking?”</div>
-      <p>A model reads a person’s yes/no answers one at a time. LastAsk stops the moment the unread answers <b>provably</b> cannot change its decision, and hands back a receipt.</p>
-      <div class="meta">Real data · MovieLens 100K and 1M recommendation decisions</div>
+<section class="slide" data-title="Rules first, run 1 failed">
+  <div class="k rv">Pass/fail rules committed before any run</div>
+  <h2 class="rv">Run 1 failed <span class="no">all four.</span></h2>
+  <div class="fill" style="flex-direction:column;align-items:stretch;justify-content:center">
+    <div class="ps">
+      <div class="p no rv"><div class="top"><span class="id">P1</span><span class="v">FAIL</span></div><div class="what">Far fewer checks</div><div class="s">than tuned GRPO and ES</div></div>
+      <div class="p no rv"><div class="top"><span class="id">P2</span><span class="v">FAIL</span></div><div class="what">Smart asking beats random</div><div class="s">by at least 1.5×</div></div>
+      <div class="p no rv"><div class="top"><span class="id">P3</span><span class="v">FAIL</span></div><div class="what">Placebo learns nothing</div><div class="s">shuffled rewards stay flat</div></div>
+      <div class="p no rv"><div class="top"><span class="id">P4</span><span class="v">FAIL</span></div><div class="what">Each bit pays off more than once</div><div class="s">on fresh prompts</div></div>
     </div>
-    <div class="card rv">
-      <div class="name"><small>Experiment 2</small>BitCut</div>
-      <div class="qq">“How few checks does it take to adapt a model?”</div>
-      <p>Keep a Bayesian belief over a tiny adapter. Ask a verifier only the yes/no checks that teach the most. No backpropagation.</p>
-      <div class="meta">Controlled toy world, pre-registered · then a real language model (running)</div>
+    <div class="after rv">The guesses collapsed: stuck at {{RUN1}}%. <span class="arrow">→</span> Published, fixed, re-run on new seeds.</div>
+  </div>
+</section>
+
+<section class="slide" data-title="Toy re-test">
+  <div class="k rv">Re-test · toy world · K = 16 · median of 5 seeds</div>
+  <h2 class="rv">{{BC16}} checks to 90%. <span class="dim">Tuned GRPO never got there.</span></h2>
+  <div class="fill"><div class="duo">
+    <div>
+      <div class="bars">{{BARS}}</div>
+      <div class="axis rv" style="margin-top:18px"><span></span><span>verifier calls to 90% (log scale)</span></div>
     </div>
-  </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b></span><span class="pg"></span></div>
+    <div class="side rv"><div class="n">{{RLO}}–{{RHI}}×</div><div class="s">fewer checks than tuned GRPO and ES</div><div class="d">at K = 8, 16 and 32. Lower bounds: they never reached 90%.</div></div>
+  </div></div>
+  <div class="src">Source: results/report_1b.txt</div>
 </section>
 
-<!-- 4 -->
-<section class="slide" data-title="LastAsk receipt">
-  <p class="eyebrow rv">LastAsk · the idea</p>
-  <h2 class="rv">Stop when the rest <em>can’t change</em> the answer.</h2>
-  <div class="body">
-    <div class="row" style="gap:64px;align-items:center">
-      <div class="col" style="flex:1.05">
-        <div class="formula rv">
-          <p class="small" style="margin:0 0 22px"><b style="color:var(--ink)">C</b> = score from the answers read so far &nbsp;·&nbsp; <b style="color:var(--ink)">R</b> = total size of the unread weights</p>
-          <div class="t">
-            <span class="lab y">Yes, proven</span><span>if &nbsp;C − R ≥ 0</span>
-            <span class="lab n">No, proven</span><span>if &nbsp;C + R &lt; 0</span>
-            <span class="lab a">Ask again</span><span>otherwise</span>
-          </div>
-        </div>
-        <div class="ex rv"><b>Example.</b> Bias −1, weights 2, 8, −3, 1. Read one answer, the 8: score is 7, and at most 6 points are left to move. Whatever the other three say, the final score is at least 1. <b>One question instead of four.</b></div>
-      </div>
-      <div class="col rv" style="flex:.95">
-        <!--RECEIPT_SVG-->
-        <p class="note" style="margin-top:14px">Exact for any model that adds up binary answers: necessary and sufficient, not a probability.</p>
-      </div>
+<section class="slide" data-title="Toy scorecard">
+  <div class="k rv">Re-test scorecard</div>
+  <h2 class="rv">3 of 4 passed. <span class="hot">The miss tells the truth.</span></h2>
+  <div class="fill" style="flex-direction:column;align-items:stretch;justify-content:center">
+    <div class="ps">
+      <div class="p ok rv"><div class="top"><span class="id">P1</span><span class="v">PASS</span></div><div class="what">{{RLO}}–{{RHI}}× fewer checks</div><div class="s">than tuned GRPO and ES</div></div>
+      <div class="p no rv"><div class="top"><span class="id">P2</span><span class="v">FAIL</span></div><div class="what">Smart asking: only {{P2LO}}–{{P2HI}}×</div><div class="s">the bar was 1.5× at every K</div></div>
+      <div class="p ok rv"><div class="top"><span class="id">P3</span><span class="v">PASS</span></div><div class="what">Placebo stayed flat</div><div class="s">lookup task stuck at chance</div></div>
+      <div class="p ok rv"><div class="top"><span class="id">P4</span><span class="v">PASS</span></div><div class="what">Each bit worked {{AMP}}×</div><div class="s">amplification at 90%</div></div>
     </div>
+    <div class="after rv"><span class="arrow">→</span> The win comes from exact Bayes in a tiny space, <span class="hot">not from clever questions.</span></div>
   </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b></span><span class="pg"></span></div>
 </section>
 
-<!-- 5 -->
-<section class="slide" data-title="LastAsk results">
-  <p class="eyebrow rv">LastAsk · results</p>
-  <h2 class="rv"><em>2.81</em> questions instead of 16.</h2>
-  <p class="sub rv">MovieLens 1M, 36,240 decisions. LastAsk λ = 0.1 kept accuracy at <b>71.89%</b>, against <b>72.09%</b> for the same kind of network reading all 16 answers.</p>
-  <div class="body">
-    <div class="row" style="align-items:center;gap:56px">
-      <div class="col" style="flex:2.6"><!--LASTASK_BARS--></div>
-      <div class="col side-stat rv" style="flex:1">
-        <div class="big">44.8%</div>
-        <div class="l">fewer questions than the ordinary network <b>already using exact stopping</b> (5.08 → 2.81).</div>
-        <div class="big" style="margin-top:36px;font-size:72px">41,904</div>
-        <div class="l">of 41,904 early answers matched the full model’s answer, per variant, across both datasets.</div>
-      </div>
+<section class="slide" data-title="Phase 2: a real model">
+  <div class="k rv">Phase 2 · Qwen2.5-0.5B on GSM8K maths · pre-registered</div>
+  <h2 class="rv">On a real model, <span class="no">it failed.</span></h2>
+  <div class="fill" style="flex-direction:column;align-items:stretch;justify-content:center">
+    <div class="p2">
+      <div class="c rv"><div class="row"><span class="n">{{OR8}}%</span><span class="vs">vs</span><span class="n sm dim">{{BASE8}}%</span></div>
+        <div class="s">Nothing to learn in this space.</div>
+        <div class="d">An adapter fit on all {{LABELS}} labels still lost to the untouched model at picking the right answer.</div></div>
+      <div class="c rv"><div class="row"><span class="n sm dim">{{T_BASE}}%</span><span class="vs">→</span><span class="n no">{{T_BC}}%</span></div>
+        <div class="s">BitCut's adapter broke the model.</div>
+        <div class="d">Loaded into the weights, greedy accuracy on {{T_N}} test problems collapsed.</div></div>
     </div>
+    <div class="chips rv">{{P2CHIPS}}</div>
   </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · Source: README results table</span><span class="pg"></span></div>
+  <div class="src">Source: results/phase2/report.txt and transfer.json</div>
 </section>
 
-<!-- 6 -->
-<section class="slide" data-title="The honest objection">
-  <p class="eyebrow rv">LastAsk · the strongest objection</p>
-  <h2 class="rv">A simple baseline comes <em>very close.</em></h2>
-  <div class="vs">
-    <div class="card rv">
-      <div class="who">LastAsk, <span style="text-transform:none">λ</span> = 0.1 · MovieLens 1M</div>
-      <div class="nums"><div><div class="big" style="color:var(--terra-deep)">2.81</div><div class="l">questions</div></div><div><div class="big">71.89%</div><div class="l">accuracy</div></div></div>
-    </div>
-    <div class="mid rv">vs</div>
-    <div class="card rv">
-      <div class="who">Keep the 8 largest weights · MovieLens 1M</div>
-      <div class="nums"><div><div class="big">2.62</div><div class="l">questions</div></div><div><div class="big">71.84%</div><div class="l">accuracy</div></div></div>
-    </div>
+<section class="slide" data-title="Takeaways">
+  <div class="k rv">Takeaways</div>
+  <h2 class="rv" style="font-size:110px">Count the bits.<br><span class="hot">Report the misses.</span></h2>
+  <div class="keep">
+    <div class="rv"><span class="m ok">✓</span><span>LastAsk proves when to stop asking: {{LA_Q}} questions, not 16.</span></div>
+    <div class="rv"><span class="m ok">✓</span><span>Bayes in a tiny space wins, when that space holds the answer.</span></div>
+    <div class="rv"><span class="m hot">→</span><span>Next: find a space in a real model that carries signal.</span></div>
   </div>
-  <p class="kicker rv" style="font-size:27px;max-width:1300px">Gap on 1M: 0.047 points, interval −0.16 to +0.25. On 100K: +0.58 points, interval −0.04 to +1.17. <em>Neither is a reliable win.</em> The exact receipt is the solid part; the training trick is not yet proven better than pruning.</p>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b></span><span class="pg"></span></div>
+  <div class="url">github.com/AdarshJ173/lastask</div>
 </section>
 
-<!-- 7 -->
-<section class="slide" data-title="How BitCut works">
-  <p class="eyebrow rv">BitCut · how it works</p>
-  <h2 class="rv">Post-training by asking, <em>not by backprop.</em></h2>
-  <div class="loop">
-    <div class="step rv"><div class="n">1</div><h4>Freeze the model</h4><p>Add a tiny adapter: just <span class="k">K</span> numbers (4 to 32).</p></div>
-    <div class="step rv"><div class="n">2</div><h4>Hold 1,024 guesses</h4><p>A particle cloud: every plausible setting of those <span class="k">K</span> numbers.</p></div>
-    <div class="step key-step rv"><div class="n">3</div><h4>Pick the best check</h4><p>The (prompt, answer) pair the guesses disagree on most: highest expected information.</p></div>
-    <div class="step rv"><div class="n">4</div><h4>Verifier says 1 or 0</h4><p>One call. One bit, at most.</p></div>
-    <div class="step rv"><div class="n">5</div><h4>Exact Bayes update</h4><p>Reweight the guesses, resample, refresh them with a few MCMC moves.</p></div>
-  </div>
-  <div class="back rv">
-    <svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" fill="none" stroke="#B8461F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Repeat from step 3. <b>Stop</b> when the best remaining check is worth less than 0.01 bits, then deploy the average of the guesses.</span>
-  </div>
-  <p class="note rv" style="margin-left:18px">GRPO and evolution strategies learn from many sampled answers by small gradient steps. BitCut asks one question at a time and reasons about each answer exactly.</p>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b></span><span class="pg"></span></div>
-</section>
-
-<!-- 8 -->
-<section class="slide" data-title="Pre-registration">
-  <p class="eyebrow rv">BitCut · the rules, written first</p>
-  <h2 class="rv">We committed the pass/fail rules <em>before</em> any learner ran.</h2>
-  <div class="crit">
-    <div class="card rv"><div class="id">P1</div><h4>Main claim</h4><p>At every <span class="k">K</span> ≥ 8: ≥ 3× fewer verifier calls than tuned GRPO and ≥ 2× fewer than tuned ES.</p></div>
-    <div class="card rv"><div class="id">P2</div><h4>Choosing matters</h4><p>≥ 1.5× fewer calls than passive Bayes: same beliefs, but random checks.</p></div>
-    <div class="card rv"><div class="id">P3</div><h4>Controls hold</h4><p>Nobody learns an unlearnable lookup task. A shuffled-reward placebo does not gain.</p></div>
-    <div class="card rv"><div class="id">P4</div><h4>Bits amplify</h4><p>Each bit paid in predicts more than one bit about fresh prompts.</p></div>
-  </div>
-  <div class="facts rv">
-    <span>Target: 90% held-out accuracy</span><span>Budget: 4,096 calls</span><span>5 test seeds, medians</span><span>Baselines tuned, BitCut not</span><span>Toy world: 8 answers per prompt</span>
-  </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · PREREGISTRATION.md</span><span class="pg"></span></div>
-</section>
-
-<!-- 9 -->
-<section class="slide" data-title="Run 1 failed">
-  <p class="eyebrow rv">BitCut · run 1</p>
-  <h2 class="rv">Run 1 failed. <em>All four criteria.</em></h2>
-  <div class="body">
-    <div class="row" style="align-items:center;gap:56px">
-      <div class="col rv" style="flex:1.55"><!--COLLAPSE_SVG--></div>
-      <div class="col" style="flex:1">
-        <div class="rv"><span class="chip fail">Failed as written</span></div>
-        <p class="sub rv" style="font-size:25px">At <span class="k">K</span> = 32, the 256 guesses <b>collapsed</b>: they agreed with each other too early, the stop rule fired, and accuracy froze at <b>59.6%</b>.</p>
-        <p class="sub rv" style="font-size:25px">The placebo check also failed as worded: a zero-information random walk drifted up 48 points on a few seeds. “Never” was the wrong statistic.</p>
-        <p class="note rv">We kept the failure public, wrote the fix down as a new pre-registration, and re-ran on seeds no learner had seen.</p>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · results/runs.csv, results/runs_1b.csv, K = 32, median of 5 seeds</span><span class="pg"></span></div>
-</section>
-
-<!-- 10 -->
-<section class="slide" data-title="Re-test results">
-  <p class="eyebrow rv">BitCut · pre-registered re-test, seeds 10 to 14</p>
-  <h2 class="rv"><em>23× to 91×</em> fewer verifier calls than tuned GRPO and ES.</h2>
-  <div class="legend rv" style="margin-top:30px">
-    <span><i style="background:var(--terra)"></i>BitCut</span><span><i style="background:var(--clay)"></i>Passive Bayes</span><span><i style="background:var(--slate)"></i>GRPO, tuned</span><span><i style="background:var(--sage)"></i>ES, tuned</span><span><i style="background:repeating-linear-gradient(135deg,#A1978A 0 3px,transparent 3px 6px);border:1px solid #A1978A"></i>Not reached within 4,096</span>
-  </div>
-  <div class="body rv"><!--CALLS_SVG--></div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · Median verifier calls to 90% held-out accuracy (log scale) · results/report_1b.txt</span><span class="pg"></span></div>
-</section>
-
-<!-- 11 -->
-<section class="slide" data-title="Learning curves">
-  <p class="eyebrow rv">BitCut · learning curves at K = 16</p>
-  <h2 class="rv">BitCut passes 90% after <em>91 checks.</em> Tuned GRPO never does.</h2>
-  <div class="body rv"><!--CURVE_SVG--></div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · Median held-out accuracy over 5 seeds · results/runs_1b.csv</span><span class="pg"></span></div>
-</section>
-
-<!-- 12 -->
-<section class="slide" data-title="Verdict">
-  <p class="eyebrow rv">BitCut · scorecard</p>
-  <h2 class="rv">Three of four passed. The one that failed <em>changes the story.</em></h2>
-  <div class="ver">
-    <div class="card rv"><span class="chip pass">Pass</span><h4>P1 · Main claim</h4><p>91×, 45× and 23× fewer calls than tuned GRPO and ES at <span class="k">K</span> = 8, 16, 32 (lower bounds where they never got there).</p></div>
-    <div class="card f rv"><span class="chip fail">Fail</span><h4>P2 · Choosing matters</h4><p>Only 2.0× better than random checks at <span class="k">K</span> = 8, and 1.4× at <span class="k">K</span> = 16 and 32. The bar was 1.5×.</p></div>
-    <div class="card rv"><span class="chip pass">Pass</span><h4>P3 · Controls hold</h4><p>Lookup stayed at chance for every learner (best 14.8%, chance 12.5%). Placebo’s median change: at most −0.4 points.</p></div>
-    <div class="card rv"><span class="chip pass">Pass</span><h4>P4 · Bits amplify</h4><p>Amplification 2.6 to 2.8 at the 90% point, on every seed and every <span class="k">K</span>.</p></div>
-  </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · results/report_1b.txt</span><span class="pg"></span></div>
-</section>
-
-<!-- 13 -->
-<section class="slide" data-title="What it means">
-  <p class="eyebrow rv">BitCut · what the evidence supports</p>
-  <h2 class="rv">The engine is Bayes in a tiny subspace, <em>not clever questions.</em></h2>
-  <div class="dec">
-    <div class="m rv"><div class="big" style="color:var(--slate)">&gt;4,096</div><div class="l">Tuned GRPO</div><div class="s">never reached 90%</div></div>
-    <div class="arr rv"><div class="x" style="color:var(--ink)">≥ 32×</div><svg width="150" height="20" viewBox="0 0 150 20" aria-hidden="true"><path d="M2 10h140M134 3l8 7-8 7" fill="none" stroke="#191612" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="w">from Bayesian inference over the adapter</div></div>
-    <div class="m rv"><div class="big" style="color:var(--clay)">128</div><div class="l">Passive Bayes</div><div class="s">random checks</div></div>
-    <div class="arr rv"><div class="x" style="color:var(--terra-deep)">1.4×</div><svg width="150" height="20" viewBox="0 0 150 20" aria-hidden="true"><path d="M2 10h140M134 3l8 7-8 7" fill="none" stroke="#B8461F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="w">from choosing the checks</div></div>
-    <div class="m rv"><div class="big" style="color:var(--terra-deep)">91</div><div class="l">BitCut</div><div class="s">calls to 90%</div></div>
-  </div>
-  <p class="kicker rv" style="margin-top:60px">Verifier calls to 90% at <span class="k">K</span> = 16. As pre-registered, a P2 failure <em>narrows the claim</em>: the big gain comes from exact inference, and active “bit-cutting” is a real but modest extra.</p>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · ≥ 32× is a lower bound (4,096 / 128)</span><span class="pg"></span></div>
-</section>
-
-<!-- 14 -->
-<section class="slide" data-title="Limits">
-  <p class="eyebrow rv">Limits</p>
-  <h2 class="rv">What this does <em>not</em> show.</h2>
-  <div class="lim">
-    <div class="card rv"><h4>The toy is generous</h4><p>Subspace learners are handed the exact basis that holds the rule. When 30% of the rule lies outside it, every learner tops out near 75% (BitCut 76.3%).</p></div>
-    <div class="card rv"><h4>It trades compute for verdicts</h4><p>BitCut spends tens of thousands of times more forward compute than GRPO here. It only pays when a check costs far more than GPU time.</p></div>
-    <div class="card rv"><h4>The base model is linear</h4><p>Not a transformer. Passing the toy test earns a real-model test; it proves nothing about LLM post-training on its own.</p></div>
-    <div class="card rv"><h4>LastAsk vs pruning is a tie</h4><p>Top-8 pruning nearly matches it. We have not shown a reliable win over the best simple baseline.</p></div>
-  </div>
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · RESULTS.md, README.md</span><span class="pg"></span></div>
-</section>
-
-<!-- 15 -->
-<section class="slide" data-title="Phase 2" id="phase2">
-  <p class="eyebrow rv">BitCut · phase 2, a real language model</p>
-  <h2 class="rv">On a real model, <em>it did not survive.</em></h2>
-  <!--PHASE2-->
-  <div class="foot"><span><b>LastAsk &amp; BitCut</b> · Pre-registered before any GPU run · results/phase2/</span><span class="pg"></span></div>
-</section>
-
-<!-- 16 -->
-<section class="slide s-close" data-title="Close">
-  <p class="eyebrow rv">Takeaways</p>
-  <h1 class="rv">Count the bits.<br><em>Report the misses.</em></h1>
-  <p class="sub rv" style="font-size:30px;max-width:1240px">An exact receipt tells you when feedback stops mattering. Bayesian inference in a small adapter needed 23× to 91× fewer checks than tuned GRPO in a toy test, and gained nothing on a real model. Question choice added less than we claimed.</p>
-  <div class="links rv"><span><b>Code</b> · NumPy, stdlib tests</span><span><b>Pre-registrations</b> · committed first</span><span><b>Raw results</b> · every run, every seed</span><span><b>Paper</b> · IEEE format</span></div>
-  <div class="url rv">github.com/AdarshJ173/lastask</div>
-  <div class="foot"><span><b>A. Adarsh Jagannath</b> · Thank you</span><span class="pg"></span></div>
-</section>
-
+<div class="pg" id="pg"></div>
 </main></div>
-<div id="ui" aria-label="Slide controls"><button id="bPrev" aria-label="Previous slide">←</button><button id="bNext" aria-label="Next slide">→</button><button id="bFull" aria-label="Toggle full screen">⛶</button></div>
-<p class="sr" aria-live="polite" id="live"></p>
+<div id="ui"><button id="bPrev" aria-label="Previous slide">←</button><button id="bNext" aria-label="Next slide">→</button><button id="bFull" aria-label="Full screen">⤢</button></div>
+<div class="sr" id="live" aria-live="polite"></div>
 <script>
 (function(){
-  var stage=document.getElementById('stage'), slides=[].slice.call(stage.querySelectorAll('.slide')), N=slides.length, cur=0;
-  var bar=document.getElementById('progress'), live=document.getElementById('live');
-  slides.forEach(function(s,i){
-    var p=s.querySelector('.pg'); if(p) p.textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
-    s.setAttribute('aria-roledescription','slide'); s.setAttribute('aria-label',(i+1)+' of '+N+': '+(s.dataset.title||''));
-    var k=0; s.querySelectorAll('.rv,.grow-x,.grow-y,.draw,.fade').forEach(function(e){ if(!e.style.getPropertyValue('--i')) e.style.setProperty('--i',e.classList.contains('rv')?k++:(e.dataset.i||0)); });
-  });
+  var stage=document.getElementById('stage'), slides=[].slice.call(stage.querySelectorAll('.slide')), N=slides.length, cur=-1;
+  var bar=document.getElementById('progress'), live=document.getElementById('live'), pg=document.getElementById('pg');
+  slides.forEach(function(s,i){ var k=0; s.querySelectorAll('.rv').forEach(function(e){ e.style.setProperty('--i',k++); }); s.setAttribute('aria-label',(i+1)+' of '+N+': '+(s.dataset.title||'')); });
   function fit(){ var s=Math.min(window.innerWidth/1600, window.innerHeight/900); stage.style.transform='scale('+s+')'; }
-  function go(n, push){
-    n=Math.max(0,Math.min(N-1,n)); if(n===cur && slides[n].classList.contains('active')) return;
-    slides.forEach(function(s,i){ s.classList.toggle('active',i===n); s.classList.toggle('past',i<n); s.setAttribute('aria-hidden', i===n?'false':'true'); });
-    cur=n; bar.style.width=((n+1)/N*100)+'%'; live.textContent='Slide '+(n+1)+' of '+N+': '+(slides[n].dataset.title||'');
+  function go(n){
+    n=Math.max(0,Math.min(N-1,n)); if(n===cur) return;
+    slides.forEach(function(s,i){ s.classList.toggle('active',i===n); s.setAttribute('aria-hidden', i===n?'false':'true'); });
+    cur=n; bar.style.width=((n+1)/N*100)+'%'; pg.textContent=(n+1)+' / '+N; live.textContent='Slide '+(n+1)+' of '+N+': '+(slides[n].dataset.title||'');
     var h='#'+(n+1); if(location.hash!==h){ try{ history.replaceState(null,'',h);}catch(e){ location.hash=h; } }
   }
   function next(){go(cur+1)} function prev(){go(cur-1)}
   function full(){ var d=document; if(!d.fullscreenElement){ (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement); } else { (d.exitFullscreen||d.webkitExitFullscreen).call(d); } }
   document.addEventListener('keydown',function(e){
-    if(e.metaKey||e.ctrlKey||e.altKey) return;
-    var k=e.key;
+    if(e.metaKey||e.ctrlKey||e.altKey) return; var k=e.key;
     if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();next();}
     else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev();}
-    else if(k==='Home'){go(0)} else if(k==='End'){go(N-1)}
-    else if(k==='f'||k==='F'){full()}
+    else if(k==='Home'){go(0)} else if(k==='End'){go(N-1)} else if(k==='f'||k==='F'){full()}
   });
   var sx=0, sy=0, st=0;
   document.addEventListener('pointerdown',function(e){ sx=e.clientX; sy=e.clientY; st=Date.now(); });
