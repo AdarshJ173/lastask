@@ -63,7 +63,18 @@ def build_web(b):
     (DOCS / "paper" / "index.html").write_text(html)
 
 
+def build_llms_full():
+    """docs/llms-full.txt: llms.txt followed by RESULTS.md and PREREGISTRATION.md, verbatim."""
+    parts = [(DOCS / "llms.txt").read_text().rstrip()]
+    for name in ("RESULTS.md", "PREREGISTRATION.md"):
+        parts.append(f"\n\n---\n\n# Full text of {name} "
+                     f"(https://github.com/AdarshJ173/lastask/blob/main/{name})\n\n"
+                     + (ROOT / name).read_text().strip())
+    (DOCS / "llms-full.txt").write_text("".join(parts) + "\n")
+
+
 if __name__ == "__main__":
+    build_llms_full()
     b = body()
     copy_figs()
     print(build_pdf(b))

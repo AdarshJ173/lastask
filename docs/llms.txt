@@ -18,12 +18,16 @@ Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for c
 - [Live LastAsk demo](https://adarshj173.github.io/lastask/demo/): the seed-0 LastAsk model running in the browser on six MovieLens 1M films; LastAsk on and off give identical predictions, on asks fewer questions.
 - [BitCut toy demo](https://adarshj173.github.io/lastask/demo/bitcut.html): BitCut and passive Bayes learning the K = 8 toy rule live in the browser; toy scale only, the real-model Phase 2 test failed.
 - [Paper (HTML)](https://adarshj173.github.io/lastask/paper/): "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training".
-- [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf): IEEE-style two-column preprint with proofs, figures and 24 references.
+- [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf): IEEE-style two-column preprint with proofs, figures and references.
+- [Demo video (MP4, 1:51)](https://adarshj173.github.io/lastask/media/lastask-demo.mp4): a screen recording of the repository running, with captions; also on [Google Drive](https://drive.google.com/file/d/1x9jyNlSFvF7aqE0_c4QkWjA76frRwlFP/view). Scene scripts in [video/](https://github.com/AdarshJ173/lastask/tree/main/video).
+- [Slides](https://adarshj173.github.io/lastask/deck/): ten slides for a talk.
+- [Flashcards (PDF)](https://adarshj173.github.io/lastask/media/lastask-bitcut-flashcards.pdf): 53 plain-language question-and-answer cards.
+- [llms-full.txt](https://adarshj173.github.io/lastask/llms-full.txt): this file plus the full RESULTS.md and pre-registration in plain text.
 
 ## Code and data
 
 - [Repository](https://github.com/AdarshJ173/lastask): all code, pre-registrations and raw result files.
-- [PREREGISTRATION.md](https://github.com/AdarshJ173/lastask/blob/main/PREREGISTRATION.md): criteria for Phases 1, 1b and 2, committed before each run.
+- [PREREGISTRATION.md](https://github.com/AdarshJ173/lastask/blob/main/PREREGISTRATION.md): criteria for every phase (1, 1b, 2, 3 and 4), committed before each run.
 - [RESULTS.md](https://github.com/AdarshJ173/lastask/blob/main/RESULTS.md): scored outcomes, including failures.
 - [lastask.py](https://github.com/AdarshJ173/lastask/blob/main/lastask.py): the receipt checker, Python standard library only.
 - [bitcut/](https://github.com/AdarshJ173/lastask/tree/main/bitcut): particle posterior, BALD query choice, GRPO, ES and placebo baselines (NumPy).
@@ -31,9 +35,23 @@ Author: A. Adarsh Jagannath (GitHub AdarshJ173, independent). Licence: MIT for c
 - [results/phase2/](https://github.com/AdarshJ173/lastask/tree/main/results/phase2): Phase 2 report, learning curves, transfer test, post-hoc diagnostics and the exact GPU environment.
 - [CITATION.cff](https://github.com/AdarshJ173/lastask/blob/main/CITATION.cff): how to cite.
 - [Hugging Face model AAJ007/lastask-movielens-1m](https://huggingface.co/AAJ007/lastask-movielens-1m): the trained seed-0 LastAsk network for MovieLens 1M (lambda 0.1), the same one the live demo runs.
-- [Hugging Face dataset AAJ007/lastask-bitcut-results](https://huggingface.co/datasets/AAJ007/lastask-bitcut-results): result tables for LastAsk and BitCut Phases 1, 1b and 2 (MovieLens ratings not redistributed).
+- [Hugging Face dataset AAJ007/lastask-bitcut-results](https://huggingface.co/datasets/AAJ007/lastask-bitcut-results): result tables for LastAsk and BitCut, failures included (MovieLens ratings not redistributed).
 - [Hugging Face model AAJ007/bitcut-qwen2.5-0.5b-gsm8k-adapters](https://huggingface.co/AAJ007/bitcut-qwen2.5-0.5b-gsm8k-adapters): the Phase 2 all-label adapters, research artifacts from a failed test, not for use.
 - [Hugging Face Space AAJ007/lastask-demo](https://huggingface.co/spaces/AAJ007/lastask-demo): the LastAsk stopping rule in the browser.
+
+## How to cite
+
+A. Adarsh Jagannath, "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training," preprint, 2026. https://github.com/AdarshJ173/lastask
+
+```bibtex
+@techreport{lastask2026,
+  title  = {Counting the Bits: An Exact Stopping Receipt for Binary Feedback
+            and a Pre-registered Test of Bayesian Subspace Post-Training},
+  author = {Jagannath, A. Adarsh},
+  year   = {2026},
+  url    = {https://github.com/AdarshJ173/lastask}
+}
+```
 
 ## Limits
 

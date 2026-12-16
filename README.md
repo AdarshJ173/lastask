@@ -1,5 +1,12 @@
 # LastAsk & BitCut: how little feedback does a model need?
 
+**In one line:** LastAsk proves when more yes-or-no feedback can no longer
+change a decision (it asks 2.81 of 16 questions on MovieLens 1M with no
+answer ever changed), and BitCut learns from single verifier checks with
+23× to 91× fewer calls than tuned GRPO on a pre-registered toy world, but
+failed on a real model (Qwen2.5-0.5B, GSM8K). Every result is here,
+failures included.
+
 **Open research, pre-registered, failures included.** People, provers and
 lab tests are now the slow, expensive part of adapting a model. This
 repository counts that feedback in bits and asks two questions:
@@ -20,7 +27,10 @@ repository counts that feedback in bits and asks two questions:
 [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf) ·
 [Pre-registration](PREREGISTRATION.md) ·
 [Full results](RESULTS.md) ·
-[Cite](CITATION.cff)
+[Cite](CITATION.cff) ·
+[Demo video](https://adarshj173.github.io/lastask/media/lastask-demo.mp4) ([Drive](https://drive.google.com/file/d/1x9jyNlSFvF7aqE0_c4QkWjA76frRwlFP/view), [scripts](video/)) ·
+[Slides](https://adarshj173.github.io/lastask/deck/) ([source](deck/)) ·
+[Flashcards](https://adarshj173.github.io/lastask/media/lastask-bitcut-flashcards.pdf) ([source](flashcards/))
 
 On Hugging Face:
 [LastAsk MovieLens 1M model](https://huggingface.co/AAJ007/lastask-movielens-1m) ·

@@ -130,3 +130,11 @@ footer p { margin: 6px auto; max-width: 60em; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* watch, try, check */
+figure.video { padding: 0; overflow: hidden; margin-top: 28px; }
+figure.video video { display: block; width: 100%; height: auto; background: #111; }
+figure.video figcaption { padding: 12px 18px 14px; font-size: 14px; color: var(--ink-3); text-align: left; }
+ul.res { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; text-align: left; }
+ul.res li { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+ul.res li > a { text-decoration: none; }
+ul.res li span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }

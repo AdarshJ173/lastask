@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://adarshj173.github.io/lastask/</loc><lastmod>2026-12-16</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url><loc>https://adarshj173.github.io/lastask/</loc><lastmod>2026-12-16</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://adarshj173.github.io/lastask/media/lastask-demo-poster.jpg</video:thumbnail_loc>
+      <video:title>LastAsk &amp; BitCut demo video</video:title>
+      <video:description>A 1 minute 51 second screen recording of the LastAsk and BitCut repository running, with captions.</video:description>
+      <video:content_loc>https://adarshj173.github.io/lastask/media/lastask-demo.mp4</video:content_loc>
+      <video:duration>111</video:duration>
+      <video:publication_date>2026-12-16</video:publication_date>
+    </video:video>
+  </url>
   <url><loc>https://adarshj173.github.io/lastask/demo/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://adarshj173.github.io/lastask/demo/bitcut.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://adarshj173.github.io/lastask/paper/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://adarshj173.github.io/lastask/deck/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://adarshj173.github.io/lastask/media/lastask-bitcut-flashcards.pdf</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://adarshj173.github.io/lastask/llms.txt</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://adarshj173.github.io/lastask/llms-full.txt</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

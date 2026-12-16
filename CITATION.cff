@@ -9,6 +9,28 @@ authors:
 repository-code: "https://github.com/AdarshJ173/lastask"
 url: "https://adarshj173.github.io/lastask/"
 license: MIT
+identifiers:
+  - type: url
+    value: "https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf"
+    description: "Paper (PDF)"
+  - type: url
+    value: "https://huggingface.co/AAJ007/lastask-movielens-1m"
+    description: "Trained LastAsk MovieLens 1M model on Hugging Face"
+  - type: url
+    value: "https://huggingface.co/datasets/AAJ007/lastask-bitcut-results"
+    description: "Result tables on Hugging Face, failures included"
+  - type: url
+    value: "https://huggingface.co/AAJ007/bitcut-qwen2.5-0.5b-gsm8k-adapters"
+    description: "Phase 2 adapters from the failed real-model test (not for use)"
+  - type: url
+    value: "https://huggingface.co/spaces/AAJ007/lastask-demo"
+    description: "LastAsk demo Space on Hugging Face"
+  - type: url
+    value: "https://adarshj173.github.io/lastask/demo/"
+    description: "Live LastAsk demo"
+  - type: url
+    value: "https://adarshj173.github.io/lastask/media/lastask-demo.mp4"
+    description: "Demo video"
 date-released: "2026-12-16"
 keywords:
   - feedback efficiency
@@ -24,8 +46,10 @@ abstract: >-
   binary feedback and trains a vote-weight model to reach it sooner
   (MovieLens). BitCut post-trains a frozen model from single binary verifier
   checks with a particle posterior over a small adapter and BALD query choice,
-  tested in pre-registered kill tests on a toy world and on Qwen2.5-0.5B with
-  GSM8K. Failed criteria are reported alongside passed ones.
+  tested in pre-registered kill tests on a toy world (23x to 91x fewer
+  verifier calls than tuned GRPO; about 2x from active query choice) and on
+  Qwen2.5-0.5B with GSM8K (failed). Failed criteria are reported alongside
+  passed ones.
 preferred-citation:
   type: report
   title: "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training"
