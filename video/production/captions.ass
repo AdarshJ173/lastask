@@ -1,0 +1,40 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter SemiBold,44,&H00FFFFFF,&H00FFFFFF,&H28161616,&H28161616,0,0,0,0,100,100,0,0,3,14,0,2,260,260,64,1
+Style: Lab,Inter Medium,26,&H00FFFFFF,&H00FFFFFF,&H001E4CE8,&H001E4CE8,0,0,0,0,100,100,0,0,3,9,0,9,40,40,30,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.60,0:00:06.01,Cap,,0,0,0,,Every yes-or-no answer you collect, from a user, a labeler or a verifier, costs time.
+Dialogue: 0,0:00:06.11,0:00:10.91,Cap,,0,0,0,,LastAsk proves the moment the next answer can no longer change your decision.
+Dialogue: 1,0:00:00.00,0:00:11.36,Lab,,0,0,0,,Project page
+Dialogue: 0,0:00:11.96,0:00:16.22,Cap,,0,0,0,,Here is the demo from the repo, with made-up weights for a movie quiz.
+Dialogue: 0,0:00:16.32,0:00:22.60,Cap,,0,0,0,,It asks the most important question first, and tracks an exact whole-number range for the final score.
+Dialogue: 0,0:00:22.70,0:00:25.83,Cap,,0,0,0,,Two answers in, the whole range sits above zero.
+Dialogue: 0,0:00:25.93,0:00:30.90,Cap,,0,0,0,,So it stops: two of six questions, and no answers to the other four can flip it.
+Dialogue: 1,0:00:11.36,0:00:31.35,Lab,,0,0,0,,Live terminal · demo.py from the repo (illustrative weights)
+Dialogue: 0,0:00:31.95,0:00:37.30,Cap,,0,0,0,,Plugging in your own model is one call: a bias, integer weights and a function that asks.
+Dialogue: 0,0:00:37.40,0:00:39.80,Cap,,0,0,0,,Here it reads one answer out of four.
+Dialogue: 0,0:00:39.90,0:00:46.45,Cap,,0,0,0,,The test suite checks the receipt on all 70,000 small cases, ties and zero weights included.
+Dialogue: 1,0:00:31.35,0:00:46.90,Lab,,0,0,0,,Live terminal · real repo code and tests
+Dialogue: 0,0:00:47.50,0:00:52.91,Cap,,0,0,0,,On real MovieLens 1M ratings, a model decides if someone will like a movie.
+Dialogue: 0,0:00:53.01,0:00:58.31,Cap,,0,0,0,,Reading all 16 of their ratings gives 72.09% accuracy.
+Dialogue: 0,0:00:58.41,0:01:07.03,Cap,,0,0,0,,LastAsk asks for 2.81 on average, at 71.89%, over 36,240 test episodes.
+Dialogue: 1,0:00:46.90,0:01:07.48,Lab,,0,0,0,,Live terminal · committed MovieLens 1M results
+Dialogue: 0,0:01:08.08,0:01:17.01,Cap,,0,0,0,,Honest caveat: plain top-8 pruning asks 2.62 at 71.84%, so the training term is not a clear win yet.
+Dialogue: 0,0:01:17.11,0:01:20.99,Cap,,0,0,0,,But every early stop matched the answer from reading all 16.
+Dialogue: 1,0:01:07.48,0:01:21.44,Lab,,0,0,0,,Paper, Fig. 2
+Dialogue: 0,0:01:22.04,0:01:29.65,Cap,,0,0,0,,The same receipt fits any decision built from weighted yes-or-no checks: annotators, LLM judges, test suites.
+Dialogue: 0,0:01:29.75,0:01:35.31,Cap,,0,0,0,,In this made-up panel, answer A ships after three checks and skips the paid human review.
+Dialogue: 0,0:01:35.41,0:01:37.98,Cap,,0,0,0,,Answer B is rejected after four.
+Dialogue: 1,0:01:21.44,0:01:38.43,Lab,,0,0,0,,Live terminal · illustrative checks, real stopping rule
+Dialogue: 0,0:01:39.03,0:01:45.62,Cap,,0,0,0,,The code, the pre-registration, the paper and the BitCut experiments, failures included, are open.
+Dialogue: 1,0:01:38.43,0:01:46.07,Lab,,0,0,0,,Project page · pre-registered scorecard
+Dialogue: 0,0:01:46.67,0:01:50.80,Cap,,0,0,0,,github.com/AdarshJ173/lastask
+Dialogue: 1,0:01:46.07,0:01:51.25,Lab,,0,0,0,,github.com/AdarshJ173/lastask

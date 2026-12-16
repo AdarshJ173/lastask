@@ -1,0 +1,5 @@
+export LANG=C.UTF-8 PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1
+alias python=python3
+cd /tmp/lastask
+PS1='\[\e[38;2;232;76;30m\]lastask\[\e[0m\] \[\e[38;2;120;120;120m\]❯\[\e[0m\] '
+clear
