@@ -97,3 +97,32 @@ Known limits stated in advance: the subspace learners are handed the right
 basis; the likelihood family matches the world closely; the "base model"
 is linear, not a transformer. Passing Phase 1 only earns a Phase 2 test on
 a real small language model; it proves nothing about LLM post-training.
+
+---
+
+# Phase 1b: pre-registered re-test (written after Phase 1, before running 1b)
+
+Phase 1 failed as written (see RESULTS.md). Post hoc exploration (E1)
+suggested the K=32 failure was particle collapse. This re-test fixes the
+settings now and runs them on **new test seeds 10 to 14**, which no
+learner has ever seen.
+
+Changes from Phase 1, and only these:
+
+- `bitcut` and `passive`: 1,024 particles and 10 MH moves per
+  resampling. Everything else unchanged (prior, likelihood, 128 candidate
+  prompts, stop at 0.01 bits, posterior-mean deployment).
+- Budget: 2,048 calls for `bitcut` and `passive` (CPU time grows with the
+  data; in E1 every seed reached 90% by 362 calls). Baselines keep 4,096.
+  A Bayesian learner that has not reached 90% by 2,048 counts as not
+  reached.
+- Baselines reuse the Phase 1 tuned settings (`results/tuned.json`);
+  the wider grid in E2 did not beat them.
+- P3 is rewritten because "never" over hundreds of checkpoints tests the
+  tail of a random walk, not information leakage: on `lookup`, every
+  learner's end accuracy on every seed is below 15.5%; and for each world,
+  the placebo's **median** change over the base model at its final
+  checkpoint is at most +3 points.
+
+P1, P2 and P4 are unchanged. Results go in `results/runs_1b.csv` and
+RESULTS.md whatever they show.
