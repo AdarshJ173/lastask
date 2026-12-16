@@ -7,7 +7,7 @@
 <meta name="description" content="Open-source research: LastAsk proves when more binary feedback cannot change a decision (44.8% to 50.3% fewer requests on MovieLens), and BitCut post-trains a frozen model from single verifier checks with a Bayesian particle posterior over a tiny adapter (23x to 91x fewer calls than tuned GRPO in a pre-registered toy test). On Qwen2.5-0.5B with GSM8K the test failed, and the page shows why.">
 <link rel="canonical" href="https://adarshj173.github.io/lastask/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#1f5fbf">
+<meta name="theme-color" content="#FBFAF7">
 <meta name="author" content="AdarshJ173">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LastAsk & BitCut">
@@ -17,7 +17,9 @@
 <meta property="og:image" content="https://adarshj173.github.io/lastask/figs/fig_p1b_curves.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for language models">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" href="assets/fonts/interdisplay-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/home.css">
 <script type="application/ld+json">
 [{"@context":"https://schema.org","@type":"SoftwareSourceCode",
 "name":"LastAsk & BitCut","codeRepository":"https://github.com/AdarshJ173/lastask",
@@ -45,123 +47,134 @@
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<nav class="nav" aria-label="Site"><div class="in">
-<a class="brand" href="./">LastAsk &amp; BitCut</a>
-<a href="#idea">Idea</a><a href="#results">Results</a><a href="#failures">What failed</a><a href="#reproduce">Reproduce</a><a href="#faq">FAQ</a><a href="paper/">Paper</a>
-<a href="https://github.com/AdarshJ173/lastask">Code</a>
-</div></nav>
+<header class="bar"><div class="wrap">
+<a class="brand" href="./">Last<b>Ask</b> &amp; Bit<b>Cut</b></a>
+<nav aria-label="Site"><a href="#results">Results</a><a class="hide-s" href="#scorecard">Scorecard</a><a href="paper/">Paper</a><a href="https://github.com/AdarshJ173/lastask">GitHub</a></nav>
+</div></header>
+
 <main id="content">
-
-<header class="hero">
-<p class="eyebrow">Open research · pre-registered · failures included</p>
-<h1>How little feedback does a model really need?</h1>
-<p class="lede">People, provers and lab tests are now the slow, expensive part of adapting a model. This project counts feedback in bits. <b>LastAsk</b> proves when the next answer can no longer change a decision. <b>BitCut</b> adapts a frozen model from single yes-or-no checks with a Bayesian posterior over a tiny adapter. Every claim was written down before the run that tests it.</p>
-<div class="actions">
-<a class="btn primary" href="paper/">Read the paper</a>
+<section class="hero"><div class="wrap">
+<p class="eyebrow">Open research · pre-registered · <i>failures shown</i></p>
+<h1>How little feedback does a model <em>need?</em></h1>
+<p class="lede">People, provers and lab tests are the slow, costly part of adapting a model. We count their answers in bits, prove when to stop asking, and test every claim against rules written before the run.</p>
+<div class="cta">
+<a class="btn hot" href="paper/">Read the paper</a>
 <a class="btn" href="paper/lastask-bitcut-paper.pdf" download>Download PDF</a>
-<a class="btn" href="https://github.com/AdarshJ173/lastask">View code and raw results</a>
+<a class="btn" href="https://github.com/AdarshJ173/lastask">Code and raw results</a>
 </div>
-</header>
+<a class="scroll" href="#results">Five numbers, two of them failures ↓</a>
+</div></section>
 
-<section aria-label="Key numbers">
-<div class="grid">
-<div class="stat"><div class="n">23×–91×</div><div class="l">fewer verifier calls than tuned GRPO and ES to reach 90% accuracy</div><div class="s">BitCut, Phase 1b toy world, 5 unseen seeds, K = 8 to 32</div></div>
-<div class="stat"><div class="n">1.4×–2×</div><div class="l">extra gain from choosing checks by information</div><div class="s">Below the pre-registered 1.5× bar at K ≥ 16, so that claim failed</div></div>
-<div class="stat"><div class="n">44.8%–50.3%</div><div class="l">fewer rating requests than the same network with exact stopping</div><div class="s">LastAsk λ = 0.1, MovieLens 1M and 100K, −0.21 and −0.18 accuracy points</div></div>
-<div class="stat"><div class="n">0</div><div class="l">disagreements between early and full-information answers</div><div class="s">All 41,904 episodes per variant: the receipt is exact</div></div>
-<div class="stat"><div class="n">47.3%</div><div class="l">best a random-subspace adapter did with every label, vs 47.9% without it</div><div class="s">Qwen2.5-0.5B on GSM8K, K = 32: the Phase 2 signal gate failed</div></div>
-<div class="stat"><div class="n">46.2% → 1.5%</div><div class="l">greedy GSM8K accuracy after writing BitCut’s adapter into the model</div><div class="s">Phase 2 transfer test, 1,319 problems: a clear failure</div></div>
+<div id="results">
+<section class="n-block" aria-labelledby="r1"><div class="wrap">
+<div class="idx">01 · LastAsk</div>
+<div class="num" aria-hidden="true">0</div>
+<p class="say" id="r1"><span class="sr">0 </span>times stopping early changed an answer</p>
+<p class="src">Across 41,904 MovieLens episodes per variant, every early answer matched the answer with all 16 ratings read. That is guaranteed by proof: stop when <i>C</i> − <i>R</i> ≥ 0 or <i>C</i> + <i>R</i> &lt; 0, where <i>C</i> is what was read and <i>R</i> is the weight still unread.</p>
+</div></section>
+
+<section class="n-block" aria-labelledby="r2"><div class="wrap">
+<div class="idx">02 · LastAsk</div>
+<div class="num ink" aria-hidden="true">50<small>%</small></div>
+<p class="say" id="r2"><span class="sr">50% </span>fewer questions, for 0.2 points of accuracy</p>
+<p class="src">A training term that rewards margins under the worst remaining answers asked 50.3% fewer questions on MovieLens 100K (−0.18 points) and 44.8% fewer on 1M (−0.21), against the same network already stopping exactly. Plain top-8 pruning comes close.</p>
+</div></section>
+
+<section class="n-block" aria-labelledby="r3"><div class="wrap">
+<div class="idx">03 · BitCut, toy world <span class="tag pass">Pass</span></div>
+<div class="num" aria-hidden="true">23–91<small>×</small></div>
+<p class="say" id="r3"><span class="sr">23 to 91 times </span>fewer verifier checks than tuned GRPO, at least</p>
+<p class="src">A Bayesian posterior over a tiny adapter, updated after every yes-or-no check, reached 90% held-out accuracy with at least 91×, 45× and 23× fewer checks than tuned GRPO and evolution strategies at K = 8, 16 and 32; those never got there within 4,096 checks, so the ratios are lower bounds. Pre-registered re-test on unseen seeds. The toy world hands learners the right subspace.</p>
+</div></section>
+
+<section class="n-block" aria-labelledby="r4"><div class="wrap">
+<div class="idx">04 · BitCut, toy world <span class="tag fail">Fail</span></div>
+<div class="num ink" aria-hidden="true">1.4<small>×</small></div>
+<p class="say" id="r4"><span class="sr">1.4 times: </span>all that asking clever questions added</p>
+<p class="src">Choosing each check by expected information beat random checks with the same posterior by 2.0× at K = 8 and only 1.4× at K = 16 and 32. The pre-registered bar was 1.5×. The gain is Bayesian inference, not question choice.</p>
+</div></section>
+
+<section class="n-block" aria-labelledby="r5"><div class="wrap">
+<div class="idx">05 · BitCut, real model <span class="tag fail">Fail</span></div>
+<div class="num no" aria-hidden="true">1.5<small>%</small></div>
+<p class="say" id="r5"><span class="sr">1.5% </span>GSM8K accuracy after BitCut adapted Qwen2.5-0.5B</p>
+<p class="src">Down from 46.2%. Even an adapter fit on all 32,768 labels could not beat the base model (47.3% to 47.8% vs 47.9%): the random 8- to 32-direction slice of the MLP weights held nothing to learn, and BitCut's posterior drifted to a large adapter that broke generation.</p>
+</div></section>
 </div>
-</section>
 
-<section aria-labelledby="idea">
-<h2 id="idea">The idea in one paragraph</h2>
-<p>A policy-gradient method such as GRPO spends one verifier call per sampled answer and turns it into one noisy gradient step. A Bayesian learner keeps every answer: each binary check reweights a cloud of candidate adapters exactly, and the next check goes where the cloud disagrees most. If the change a model needs lives in a small subspace, as intrinsic-dimension studies suggest, then the number of checks should scale with the size of that change, not with the number of gradient steps. LastAsk applies the same accounting to a fixed decision: once the unread answers cannot flip it, stop.</p>
+<section class="s" aria-labelledby="idea"><div class="wrap c">
+<h2 id="idea">One rule: <em>stop when the rest can't matter.</em></h2>
+<p class="kick">For any decision that adds up yes-or-no answers, the receipt is exact. BitCut applies the same accounting to adapting a model: every check is bits paid in, and the posterior stops when no check is worth 0.01 bits.</p>
+<div class="receipt">
+<div class="go"><code>C − R ≥ 0</code><span>Answer is yes. Stop.</span></div>
+<div class="go"><code>C + R &lt; 0</code><span>Answer is no. Stop.</span></div>
+<div><code>otherwise</code><span>Two completions disagree. Ask one more.</span></div>
+</div>
+</div></section>
 
-<h3>LastAsk: an exact receipt</h3>
-<p>After reading some answers, let <i>C</i> be the bias plus the read contributions and <i>R</i> the total absolute weight still unread. If <i>C</i> − <i>R</i> ≥ 0 the answer is yes; if <i>C</i> + <i>R</i> &lt; 0 it is no; otherwise two completions still disagree, so asking more is necessary. This is necessary and sufficient for the current information, checked with exact integers.</p>
-<figure><img class="fig" src="figs/fig_receipt.svg" width="621" height="324" alt="Number line: C equals 7 and R equals 6, so every completion lies between 1 and 13, all above the decision boundary at 0." loading="lazy"><figcaption>The receipt for the README example: one answer read, all completions stay positive, the other answers are never requested.</figcaption></figure>
+<section class="s" aria-labelledby="scorecard"><div class="wrap c">
+<h2 id="scorecard">Every rule, <em>written first.</em></h2>
+<p class="kick">Criteria were committed before each run. Four passed, eight failed, two had nothing to test. All of it is published.</p>
+<table class="score">
+<caption class="sr">Pre-registered criteria by phase</caption>
+<thead><tr><th scope="col">Phase</th><th scope="col" title="An adapter fit on all labels beats the base">Gate</th><th scope="col" title="Fewer calls than tuned GRPO and ES">P1</th><th scope="col" title="Active choice beats passive Bayes by 1.5x">P2</th><th scope="col" title="Controls and placebo stay flat">P3</th><th scope="col" title="Amplification above 1">P4</th><th scope="col" title="Adapter improves the real model">T</th></tr></thead>
+<tbody>
+<tr><td><b>Phase 1</b><span>Toy world, 256 particles</span></td><td><span class="dot n" title="not part of this phase">–</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot n" title="not part of this phase">–</span></td></tr>
+<tr><td><b>Phase 1b</b><span>Re-test, unseen seeds</span></td><td><span class="dot n" title="not part of this phase">–</span></td><td><span class="dot p" title="pass">✓</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot p" title="pass">✓</span></td><td><span class="dot p" title="pass">✓</span></td><td><span class="dot n" title="not part of this phase">–</span></td></tr>
+<tr><td><b>Phase 2</b><span>Qwen2.5-0.5B on GSM8K</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot n" title="no signal to learn">0</span></td><td><span class="dot n" title="no signal to learn">0</span></td><td><span class="dot p" title="pass">✓</span></td><td><span class="dot f" title="fail">✕</span></td><td><span class="dot f" title="fail">✕</span></td></tr>
+</tbody></table>
+<p class="legend"><b>Gate</b> an all-label adapter beats the base · <b>P1</b> fewer checks than GRPO and ES · <b>P2</b> clever questions beat random ones · <b>P3</b> placebo and controls stay flat · <b>P4</b> each bit paid in buys more than a bit · <b>T</b> the adapter helps the real model · <b>0</b> no signal to learn</p>
+</div></section>
 
-<h3>BitCut: Bayesian post-training from single checks</h3>
-<figure><img class="fig" src="figs/fig_architecture.svg" width="1588" height="651" alt="BitCut loop: frozen base model, candidate pool with gradient features, 1,024-particle posterior, BALD query choice, binary verifier, stop receipt, deployed posterior-mean adapter." loading="lazy"><figcaption>The BitCut loop. The only learned object is a K-dimensional adapter; the verifier returns one bit per call.</figcaption></figure>
-</section>
+<section class="s" aria-labelledby="where"><div class="wrap c">
+<h2 id="where">Where it works, <em>where it doesn't.</em></h2>
+<p class="kick">Same learners, same code. Only the world changed.</p>
+<div class="figs">
+<figure><img src="figs/fig_p1b_curves.svg" width="1413" height="544" alt="Toy world: held-out accuracy against verifier calls for K equals 4, 8, 16 and 32. BitCut and passive Bayes pass 90 percent within a few hundred calls; GRPO and ES rise slowly; the placebo stays low." loading="lazy"><figcaption><b>Toy world.</b> BitCut (blue) and passive Bayes reach 90% within a few hundred checks; GRPO and ES need thousands or never get there.</figcaption></figure>
+<figure><img src="figs/fig_p2_curves.svg" width="1360" height="604" alt="Qwen2.5-0.5B on GSM8K: test pick accuracy against verifier calls for K equals 8 and 32. Every learner stays below the dashed base line at 47.9 percent; BitCut is lowest." loading="lazy"><figcaption><b>Real model.</b> Every learner ends below the base model (dashed). BitCut does worst.</figcaption></figure>
+</div>
+</div></section>
 
-<section aria-labelledby="results">
-<h2 id="results">Results</h2>
-<h3>Controlled world (Phase 1b, pre-registered, unseen seeds)</h3>
-<figure><img class="fig" src="figs/fig_p1b_curves.svg" width="1413" height="544" alt="Held-out accuracy against verifier calls for K equals 4, 8, 16 and 32. BitCut and passive Bayes pass 90 percent within a few hundred calls; GRPO and ES rise slowly; the placebo stays low." loading="lazy"><figcaption>Median of 5 unseen seeds. Dotted line: the 90% target.</figcaption></figure>
-<div class="tw"><table>
-<caption>Median verifier calls to 90% held-out greedy accuracy (— = not reached in 4,096 calls)</caption>
-<thead><tr><th>K</th><th>BitCut</th><th>Passive Bayes</th><th>GRPO (subspace)</th><th>GRPO (full)</th><th>ES (subspace)</th></tr></thead>
-<tbody><tr><td>4</td><td>32</td><td>64</td><td>1,456</td><td>—</td><td>2,912</td></tr>
-<tr><td>8</td><td>45</td><td>91</td><td>4,096</td><td>—</td><td>—</td></tr>
-<tr><td>16</td><td>91</td><td>128</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>32</td><td>181</td><td>256</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
-<ul class="verdict">
-<li><span class="tag pass">PASS</span><b>P1, main claim.</b> 91×, 45× and 23× fewer calls than tuned GRPO and ES at K = 8, 16, 32.</li>
-<li><span class="tag fail">FAIL</span><b>P2, active choice.</b> 2.0× over passive Bayes at K = 8, only 1.4× at K = 16 and 32 (needed 1.5×).</li>
-<li><span class="tag pass">PASS</span><b>P3, controls.</b> Random-label world stays at chance; the placebo's median change is at most −0.4 points.</li>
-<li><span class="tag pass">PASS</span><b>P4, amplification.</b> Each bit paid in predicts 2.6 to 2.8 bits about fresh prompts.</li>
-</ul>
-<h3 id="phase2">Real model (Phase 2, pre-registered): Qwen2.5-0.5B on GSM8K</h3>
-<p>The model sampled 8 answers per GSM8K problem; learners bought correctness labels and re-ranked the 8 answers with a small adapter on the MLP weights, spanned by fixed random directions. Before any learner counts, a pre-registered gate asks whether an adapter fit on <em>all</em> labels beats the base model by 2 points. It did not.</p>
-<figure><img class="fig" src="figs/fig_p2_ceiling.svg" width="1542" height="494" alt="GSM8K test accuracy: one sampled answer 35.5 percent, greedy 46.2 percent, pick by base log-probability 47.9 percent, adapters fit on all labels 47.8, 47.3 and 47.2 percent, at least one of 8 correct 71.3 percent." loading="lazy"><figcaption>Even with every label, the random-subspace adapter does not beat re-ranking by the base model’s own log-probability. K = 64 is a post-hoc check.</figcaption></figure>
-<figure><img class="fig" src="figs/fig_p2_curves.svg" width="1360" height="604" alt="Test pick accuracy against verifier calls for K equals 8 and 32. Every learner stays below the dashed base line at 47.9 percent; BitCut is lowest and stops early." loading="lazy"><figcaption>Median and range of 5 seeds. With no signal to find, every learner fits noise and ends below the base model.</figcaption></figure>
-<ul class="verdict">
-<li><span class="tag fail">FAIL</span><b>Signal gate.</b> The all-label adapter scored 47.8% (K = 8) and 47.3% (K = 32) against 47.9% for the base pick, so P1 and P2 are “no signal to learn”.</li>
-<li><span class="tag pass">PASS</span><b>P3, placebo.</b> The shuffled-reward run did not gain (median change −5.5 and −4.8 points).</li>
-<li><span class="tag fail">FAIL</span><b>P4, amplification.</b> −0.76 and −3.80: BitCut made the model worse.</li>
-<li><span class="tag fail">FAIL</span><b>Transfer test.</b> Written into the weights, BitCut’s adapter cut greedy accuracy from 46.2% to 1.5% (602 problems lost, 12 gained). Even the all-label adapter cost 10.6 points.</li>
-</ul>
-<figure><img class="fig" src="figs/fig_p2_transfer.svg" width="830" height="418" alt="Greedy accuracy with adapters in the weights: base 46.2 percent, all-label adapter 35.6 percent, BitCut at scale 0.5, 1 and 2 at 2.2, 1.5 and 1.3 percent." loading="lazy"><figcaption>Transfer test on all 1,319 GSM8K test problems. The BitCut adapter is about 23 times larger than the all-label one and breaks generation.</figcaption></figure>
-<p><b>What this means.</b> The toy-world win holds only where the subspace is known to contain a better model. On a real model, the first problem is finding such a subspace; a random first-order slice of up to 64 directions held none. BitCut also needs a guard against drifting to large adapters when its features predict nothing.</p>
-<h3>LastAsk on MovieLens</h3>
-<figure><img class="fig" src="figs/fig_lastask.svg" width="1339" height="526" alt="Accuracy against ratings read on MovieLens 100K and 1M: LastAsk lambda 0.1 and 0.3 sit near the frontier, close to top-8 pruning." loading="lazy"><figcaption>Mean over three user splits. LastAsk is on the frontier but not clearly better than top-8 pruning.</figcaption></figure>
-</section>
+<section class="s" aria-labelledby="learned"><div class="wrap c">
+<h2 id="learned">What we <em>learned.</em></h2>
+<div class="three">
+<div><span class="x">01</span><h3>The receipt is solid.</h3><p>Exact, cheap to audit, never wrong for the model it checks. Its training term helps, but pruning is nearly as good.</p></div>
+<div><span class="x">02</span><h3>Bayes beats gradients per check.</h3><p>When the subspace holds a better model, a posterior uses each yes-or-no answer far better than GRPO or ES. Question choice is a small extra.</p></div>
+<div><span class="x">03</span><h3>The subspace is the problem.</h3><p>A random slice of a real model's weights held no signal. Next: directions built from labelled data, checked against the same gate, with a cap on adapter size.</p></div>
+</div>
+</div></section>
 
-<section aria-labelledby="failures">
-<h2 id="failures">What failed, and why we kept it</h2>
-<ul>
-<li><b>Phase 1 failed all four criteria as written.</b> At K = 32, 256 particles collapsed, the Bayesian stop rule fired early and accuracy stalled near 60%. The fix was pre-registered and run on seeds no learner had seen.</li>
-<li><b>Active query choice is not the engine.</b> Passive Bayesian updating gets most of the way; information-based choice adds 1.4× to 2×.</li>
-<li><b>Placebos random-walk.</b> A shuffled-reward GRPO run gained up to +48 points at a single checkpoint while its median change was negative. "Random reward helped" can be a random walk landing near the answer.</li>
-<li><b>LastAsk versus pruning.</b> On MovieLens 1M, top-8 pruning trails LastAsk by only 0.047 points while asking fewer questions.</li>
-<li><b>Phase 2 failed on a real model.</b> On Qwen2.5-0.5B with GSM8K, the random adapter subspace held no learnable signal, every learner ended below the base model, and BitCut’s adapter broke generation (46.2% to 1.5% greedy accuracy). <a href="#phase2">Details above</a>.</li>
-<li><b>The toy world is generous.</b> Subspace learners get the exact basis. With 30% of the rule outside the basis, every learner tops out near 75%.</li>
-</ul>
-</section>
-
-<section aria-labelledby="reproduce">
-<h2 id="reproduce">Reproduce it</h2>
+<section class="s" aria-labelledby="reproduce"><div class="wrap c">
+<h2 id="reproduce">Check every <em>number.</em></h2>
+<p class="kick">CPU experiments need NumPy only. Raw per-run results, pre-registrations and figure scripts are in the repository.</p>
 <pre><code>git clone https://github.com/AdarshJ173/lastask && cd lastask
 pip install -r requirements.txt
 python -m unittest discover -s tests -t .
-python -m bitcut.run tune && python -m bitcut.run main && python -m bitcut.report
-python -m bitcut.run main_1b        # Phase 1b, about 35 minutes on 4 cores
-python figs/make_figs.py            # every figure from the committed CSVs
+python -m bitcut.run tune && python -m bitcut.run main && python -m bitcut.report  <span class="cm"># Phase 1, ~7 min</span>
+python -m bitcut.run main_1b                                                         <span class="cm"># Phase 1b, ~35 min</span>
+python figs/make_figs.py && python figs/phase2_figs.py                               <span class="cm"># every figure</span>
+<span class="cm"># Phase 2 needs one GPU: phase2/gpu.py gen, feats, evalt (steps in RESULTS.md)</span></code></pre>
+<div class="links">
+<a class="btn" href="https://github.com/AdarshJ173/lastask/blob/main/PREREGISTRATION.md">Pre-registration</a>
+<a class="btn" href="https://github.com/AdarshJ173/lastask/blob/main/RESULTS.md">Full results</a>
+<a class="btn" href="https://github.com/AdarshJ173/lastask/tree/main/results">Raw data</a>
+</div>
+</div></section>
 
-# Phase 2 (GPU for gen, feats and evalt; versions in phase2/requirements-gpu.txt)
-python phase2/gpu.py gen && python phase2/gpu.py feats
-python -m bitcut.phase2_run oracle && python -m bitcut.phase2_run tune
-python -m bitcut.phase2_run main && python -m bitcut.phase2_run report
-python phase2/make_theta.py && python phase2/gpu.py evalt results/phase2/theta_evalt.json
-python phase2/summarize.py</code></pre>
-<p>Raw per-run results are in <code>results/</code>; the pre-registrations are in <a href="https://github.com/AdarshJ173/lastask/blob/main/PREREGISTRATION.md">PREREGISTRATION.md</a> and the git history shows they came first.</p>
-<figure><img class="fig" src="figs/fig_dataflow.svg" width="1588" height="497" alt="Data flow for the real-model phase: GSM8K to GPU sampling, verifier labels, gradient features, a feature file rebuilt by the GPU script, CPU learners, the scored report and a transfer test on the real model." loading="lazy"><figcaption>Data flow of the real-model phase. The GPU work produces one feature file (about 12 MB, rebuilt rather than committed); the learners run on a CPU and the transfer test goes back to the GPU.</figcaption></figure>
-</section>
-
-<section aria-labelledby="faq">
+<section class="s" aria-labelledby="faq"><div class="wrap c">
 <h2 id="faq">Questions</h2>
-<details open><summary>What is LastAsk?</summary><p>A stopping rule with a proof. For a decision that is a weighted sum of binary answers, stop when C − R ≥ 0 or C + R &lt; 0. No completion of the unread answers can then change the decision. A training term that rewards margins under adverse completions makes the receipt shorter.</p></details>
+<div class="faq">
+<details><summary>What is LastAsk?</summary><p>A stopping rule with a proof. For a decision that is a weighted sum of binary answers, stop when C − R ≥ 0 or C + R &lt; 0. No completion of the unread answers can then change the decision. A training term that rewards margins under adverse completions makes the receipt shorter.</p></details>
 <details><summary>What is BitCut?</summary><p>Post-training without backpropagating through the learner. A 1,024-particle Bayesian posterior over a K-dimensional adapter is updated by exact Bayes after every single binary check; the next check is chosen by expected information (BALD); the deployed model uses the posterior-mean adapter.</p></details>
 <details><summary>Is BitCut better than GRPO?</summary><p>Per verifier call, in the pre-registered controlled test: 23× to 91× fewer calls to 90% accuracy. Per unit of compute, no: it does far more forward work per call. On a real model it was not better at all: no learner beat the base model, and BitCut did worst.</p></details>
 <details><summary>Did BitCut work on a real language model?</summary><p>No. On Qwen2.5-0.5B-Instruct with GSM8K, a random 8- or 32-direction adapter fit on all 32,768 labels re-ranked answers no better than the base model (47.3% to 47.8% vs 47.9%), so the pre-registered gate failed. BitCut’s adapter, written into the weights, cut greedy accuracy from 46.2% to 1.5%. The next step is a subspace built from data, checked against the same gate first.</p></details>
 <details><summary>Does choosing questions by information gain help?</summary><p>A little: 2.0× at K = 8 and 1.4× at K = 16 and 32 over passive Bayesian updating, below the 1.5× bar. The large gain comes from Bayesian inference in a small subspace.</p></details>
 <details><summary>Is the stopping receipt new?</summary><p>The arithmetic follows from known work on evaluating threshold functions at a cost and on certain predictions under missing data. The contribution is the learned vote-weight model, the adverse-completion objective and the audit trail.</p></details>
 <details><summary>Is this peer reviewed?</summary><p>No. It is an open preprint with code, pre-registrations and raw results, so every number can be checked.</p></details>
-</section>
+</div>
+</div></section>
 
-<section aria-labelledby="cite">
+<section class="s" aria-labelledby="cite"><div class="wrap c">
 <h2 id="cite">Cite</h2>
 <pre><code>@misc{lastask_bitcut_2026,
   title  = {Counting the Bits: An Exact Stopping Receipt for Binary Feedback
@@ -171,8 +184,13 @@ python phase2/summarize.py</code></pre>
   url    = {https://adarshj173.github.io/lastask/},
   note   = {Code: https://github.com/AdarshJ173/lastask}
 }</code></pre>
-</section>
+<div class="links"><a class="btn hot" href="paper/">Read the paper</a><a class="btn" href="paper/lastask-bitcut-paper.pdf" download>Download PDF</a><a class="btn" href="https://github.com/AdarshJ173/lastask/blob/main/CITATION.cff">CITATION.cff</a><a class="btn" href="llms.txt">llms.txt</a></div>
+</div></section>
 </main>
-<footer><div class="in">Code and text: MIT. MovieLens ratings are not redistributed and are not MIT-licensed. GSM8K: MIT. Qwen2.5-0.5B-Instruct: Apache-2.0. Built with an AI assistant under the author's direction; every number is read from a committed result file.</div></footer>
+
+<footer><div class="wrap">
+<p>Code and text: MIT. MovieLens ratings are not redistributed and are not MIT-licensed. GSM8K: MIT. Qwen2.5-0.5B-Instruct: Apache-2.0. Inter fonts: SIL OFL 1.1.</p>
+<p>Built with an AI assistant under the author's direction. Every number is read from a committed result file. Preprint, not peer reviewed.</p>
+</div></footer>
 </body>
 </html>
