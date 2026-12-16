@@ -1,0 +1,35 @@
+# LastAsk & BitCut
+
+> Open-source research on how little feedback a model needs, counted in bits. LastAsk is an exact, necessary-and-sufficient stopping receipt for decisions that add up binary answers (C - R >= 0 means yes, C + R < 0 means no, otherwise keep asking), with a training term that shortens receipts. BitCut adapts a frozen model from single yes-or-no verifier checks by keeping a Bayesian particle posterior over a tiny adapter and choosing checks by expected information. Every BitCut claim was pre-registered before the run that tests it, and failures are reported next to passes.
+
+Author: AdarshJ173 (independent). Licence: MIT for code and text; MovieLens ratings are not redistributed. Status: preprint, not peer reviewed. Written with help from an AI assistant; all numbers come from the committed scripts and logs.
+
+## Key results
+
+- LastAsk, MovieLens 100K and 1M: 50.3% and 44.8% fewer rating requests than the same network already using exact stopping, for -0.18 and -0.21 accuracy points. Every early answer matched its full-information answer in all 41,904 episodes per variant. Simple top-8 weight pruning is nearly as good on 1M (difference within noise), so the learned objective is not a clear win.
+- BitCut Phase 1 (toy world, pre-registered): failed all four criteria as written, mainly particle collapse at K = 32 with 256 particles.
+- BitCut Phase 1b (pre-registered re-test, unseen seeds 10-14, 1,024 particles): reached 90% held-out accuracy with 23x to 91x fewer verifier calls than tuned GRPO and evolution strategies (P1 pass); shuffled-reward placebo stayed flat (P3 pass); amplification 2.6-2.8 bits of model improvement per bit paid (P4 pass). Choosing checks by information beat random checks with the same posterior by only 1.4x-2x (P2 fail, bar 1.5x). The gain comes mostly from Bayesian inference in a small subspace, not from active choice.
+- BitCut Phase 2 (pre-registered, Qwen2.5-0.5B-Instruct on GSM8K, one RTX 4090): failed. The signal gate failed: an adapter in a random 8- or 32-direction slice of the MLP down-projections, fit on all 32,768 labels, re-ranked 8 sampled answers no better than the base log-probability (47.8% and 47.3% vs 47.9% test pick accuracy), so P1 and P2 are "no signal to learn". Every learner ended below the base (BitCut 41.4% and 37.2%); P3 passed, P4 failed (amplification -0.76 and -3.80). Transfer test: BitCut's adapter written into the weights cut greedy accuracy from 46.2% to 1.5% (12 gained, 602 lost of 1,319). Lesson: on a real model the bottleneck is finding a subspace that carries signal, and BitCut needs a norm guard when its features predict nothing.
+
+## Pages
+
+- [Project page](https://adarshj173.github.io/lastask/): overview, figures, results tables, what failed, FAQ, how to reproduce.
+- [Paper (HTML)](https://adarshj173.github.io/lastask/paper/): "Counting the Bits: An Exact Stopping Receipt for Binary Feedback and a Pre-registered Test of Bayesian Subspace Post-Training".
+- [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf): IEEE-style two-column preprint with proofs, figures and 24 references.
+
+## Code and data
+
+- [Repository](https://github.com/AdarshJ173/lastask): all code, pre-registrations and raw result files.
+- [PREREGISTRATION.md](https://github.com/AdarshJ173/lastask/blob/main/PREREGISTRATION.md): criteria for Phases 1, 1b and 2, committed before each run.
+- [RESULTS.md](https://github.com/AdarshJ173/lastask/blob/main/RESULTS.md): scored outcomes, including failures.
+- [lastask.py](https://github.com/AdarshJ173/lastask/blob/main/lastask.py): the receipt checker, Python standard library only.
+- [bitcut/](https://github.com/AdarshJ173/lastask/tree/main/bitcut): particle posterior, BALD query choice, GRPO, ES and placebo baselines (NumPy).
+- [phase2/gpu.py](https://github.com/AdarshJ173/lastask/blob/main/phase2/gpu.py): Qwen2.5-0.5B-Instruct sampling, verifier, gradient features and transfer test on GSM8K.
+- [results/phase2/](https://github.com/AdarshJ173/lastask/tree/main/results/phase2): Phase 2 report, learning curves, transfer test, post-hoc diagnostics and the exact GPU environment.
+- [CITATION.cff](https://github.com/AdarshJ173/lastask/blob/main/CITATION.cff): how to cite.
+
+## Limits
+
+- Toy-world phases give subspace learners the exact basis and a matching likelihood family; BitCut spends far more forward compute per call than GRPO. Results are about verifier calls, not total cost.
+- Phase 2 re-ranks 8 fixed sampled answers per prompt with a first-order adapter picture; it is not online RL on the model. One model, one task, one random basis. A post-hoc check (not pre-registered) found no signal at K = 64 either.
+- The Phase 1b advantage is therefore shown only in a world where the subspace is known to contain the answer.
