@@ -22,6 +22,11 @@ repository counts that feedback in bits and asks two questions:
 [Full results](RESULTS.md) ·
 [Cite](CITATION.cff)
 
+On Hugging Face:
+[results dataset](https://huggingface.co/datasets/AAJ007/lastask-bitcut-results) ·
+[Phase 2 adapters](https://huggingface.co/AAJ007/bitcut-qwen2.5-0.5b-gsm8k-adapters) (research artifacts from a failed test, not for use) ·
+[LastAsk demo Space](https://huggingface.co/spaces/AAJ007/lastask-demo)
+
 ## Results at a glance
 
 | Experiment | Result | Verdict |
