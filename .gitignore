@@ -1,10 +1,11 @@
-__pycache__/
+# MovieLens data must never be committed (see Data and license in README)
 *.npz
+*.pyc
+*.zip
+.venv/
 100k.csv
 1m.csv
-.venv/
-# MovieLens data must never be committed (see Data and license in README)
-u.data
-ratings.dat
+__pycache__/
 ml-*/
-*.zip
+ratings.dat
+u.data
