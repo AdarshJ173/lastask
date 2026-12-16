@@ -15,6 +15,7 @@ repository counts that feedback in bits and asks two questions:
 
 [Project page](https://adarshj173.github.io/lastask/) ·
 [Live LastAsk demo](https://adarshj173.github.io/lastask/demo/) ·
+[BitCut toy demo](https://adarshj173.github.io/lastask/demo/bitcut.html) ·
 [Paper (HTML)](https://adarshj173.github.io/lastask/paper/) ·
 [Paper (PDF)](https://adarshj173.github.io/lastask/paper/lastask-bitcut-paper.pdf) ·
 [Pre-registration](PREREGISTRATION.md) ·

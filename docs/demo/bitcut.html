@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitCut live toy demo: learning from single yes/no checks | LastAsk &amp; BitCut</title>
+<meta name="description" content="Watch BitCut's particle posterior learn a hidden rule from single verifier checks in your browser, against passive Bayesian updating. Toy scale only: the pre-registered real-model test on Qwen2.5-0.5B failed.">
+<link rel="canonical" href="https://adarshj173.github.io/lastask/demo/bitcut.html">
+<meta name="theme-color" content="#FBFAF7">
+<link rel="preload" href="../assets/fonts/interdisplay-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/home.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.lane { background: var(--tile); border-radius: 20px; padding: 22px; }
+.lane h3 { margin: 0 0 2px; }
+.lane .sub { font-size: 13.5px; color: var(--ink-3); margin: 0 0 14px; }
+.lane canvas { width: 100%; aspect-ratio: 1; background: #fff; border-radius: 14px; display: block; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.stats div { background: #fff; border-radius: 12px; padding: 10px; text-align: center; }
+.stats b { display: block; font: 700 26px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 11.5px; color: var(--ink-3); }
+.hot2 b { color: var(--hot); }
+#curve { width: 100%; height: 260px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 18px; }
+.legend2 { display: flex; gap: 18px; justify-content: center; font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
+.legend2 i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.ref { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 14px; }
+.ref td, .ref th { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.ref th { font: 500 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+@media (max-width: 820px) { .lanes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="wrap">
+<a class="brand" href="../">Last<b>Ask</b> &amp; Bit<b>Cut</b></a>
+<nav aria-label="Site"><a href="../">Home</a><a href="./">LastAsk demo</a><a href="bitcut.html" aria-current="page">BitCut demo</a><a href="https://github.com/AdarshJ173/lastask">GitHub</a></nav>
+</div></header>
+<main id="content" class="wrap">
+<section class="intro c">
+<p class="eyebrow">Toy-scale demo · runs in your browser · <i>real model test failed</i></p>
+<h1 class="h1s">Learning from <em>one bit at a time.</em></h1>
+<p class="lede">A frozen model picks one of 8 answers. A hidden rule says which is right, and a verifier only says yes or no to one answer per check. Both learners keep 1,024 guesses about the rule and update them by exact Bayes. BitCut picks the most informative check; passive Bayes checks a random prompt.</p>
+</section>
+
+<section class="panel">
+<div class="row">
+<div><h2 class="h2s">Run it</h2><p class="muted">Each dot is one guess, plotted along the true rule (right is better). Watch the cloud move and shrink.</p></div>
+<div class="tools"><span class="pill" id="seedlbl">world 1</span><button class="btn" id="new">New world</button><button class="btn hot" id="run">Run</button></div>
+</div>
+<div class="lanes">
+<div class="lane"><h3>BitCut</h3><p class="sub">Asks the check with the most expected information (BALD)</p><canvas id="c0" width="560" height="560"></canvas>
+<div class="stats hot2"><div><b id="n0">0</b><span>checks</span></div><div><b id="a0">–</b><span>held-out accuracy</span></div><div><b id="h0">–</b><span>checks to 90%</span></div></div></div>
+<div class="lane"><h3>Passive Bayes</h3><p class="sub">Same posterior, checks a random prompt's sampled answer</p><canvas id="c1" width="560" height="560"></canvas>
+<div class="stats"><div><b id="n1">0</b><span>checks</span></div><div><b id="a1">–</b><span>held-out accuracy</span></div><div><b id="h1">–</b><span>checks to 90%</span></div></div></div>
+</div>
+<svg id="curve" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Held-out accuracy against verifier checks"></svg>
+<div class="legend2"><span><i style="background:var(--hot)"></i>BitCut</span><span><i style="background:var(--ink-3)"></i>Passive Bayes</span><span><i style="background:var(--line);height:2px"></i>90% line</span></div>
+</section>
+
+<section class="notes">
+<h2 class="h2s">What this shows, and what it doesn't</h2>
+<div class="three">
+<div><span class="x">THE TOY</span><p>A JavaScript re-implementation of <code>bitcut/env.py</code> (compressible world, K = 8) and <code>bitcut/core.py</code>: 1,024 particles, exact Bayes per check, systematic resampling and Metropolis moves, BALD over 128 candidate prompts. Its random numbers differ from NumPy's, so each run is a new draw, not a replay. Held-out accuracy uses 1,000 fresh prompts here (2,000 in the paper).</p></div>
+<div><span class="x">THE RESULT</span><p>In the pre-registered Phase 1b test at K = 8, median checks to 90% were:</p>
+<table class="ref"><tr><th>Learner</th><th>Checks</th></tr><tr><td>BitCut</td><td>45</td></tr><tr><td>Passive Bayes</td><td>91</td></tr><tr><td>Tuned GRPO (subspace)</td><td>4,096 (3 of 5 seeds)</td></tr><tr><td>Evolution strategies</td><td>not reached</td></tr></table>
+<p>GRPO and ES are not run on this page.</p></div>
+<div><span class="x">THE CAVEATS</span><p>Most of the win comes from Bayesian inference in a small subspace that is known to contain the rule, not from choosing checks: active choice beat passive by 2.0× at K = 8 but only 1.4× at K = 16 and 32, so that pre-registered test (P2) failed. On a real model, Qwen2.5-0.5B on GSM8K, the pre-registered Phase 2 test failed: no learner beat the base model. <a href="../#results">Full results</a>.</p></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><p>Code: MIT. Toy world only; no data leaves your browser.</p><p>Built with an AI assistant under the author's direction. <a href="../">Back to the project</a>.</p></div></footer>
+<script type="module" src="bitcut-app.js"></script>
+</body>
+</html>
