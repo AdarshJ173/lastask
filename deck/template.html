@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Counting the Bits: LastAsk and BitCut (slides)</title>
-<meta name="description" content="Ten slides on LastAsk and BitCut: an exact stopping rule that asks {{LA_Q}} questions instead of 16 at nearly the same accuracy, and pre-registered tests of Bayesian post-training that passed in a toy world and failed on a real model.">
+<meta name="description" content="Eleven slides on LastAsk and BitCut: an exact stopping rule that asks {{LA_Q}} questions instead of 16 at nearly the same accuracy, and pre-registered tests of Bayesian post-training that passed in a toy world and failed on a real model.">
 <meta name="author" content="A. Adarsh Jagannath">
 <meta name="theme-color" content="#FBFAF7">
 <style>
@@ -119,6 +119,16 @@ h2{font-size:84px;line-height:1.02;letter-spacing:-.04em;max-width:1360px;text-w
 .links a span{display:block;font:500 28px/1.3 var(--t);color:var(--ink-2);margin-top:10px}
 .links a:hover b{color:var(--hot)}
 
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;width:100%;margin-top:44px}
+.intro>div{background:var(--tile);border-radius:26px;padding:30px 38px 34px}
+.intro .nm{font:700 36px/1 var(--f);letter-spacing:-.025em}
+.intro .nm span{font:500 26px/1 var(--t);color:var(--ink-3);letter-spacing:0;margin-left:12px}
+.intro .n{font-size:92px;color:var(--hot);margin-top:24px;white-space:nowrap}
+.intro .n small{font-size:40px;color:var(--ink);letter-spacing:-.03em}
+.intro .s{font:500 26px/1.35 var(--t);color:var(--ink-2);margin-top:18px}
+.intro .s b{color:var(--ink)}
+.intro .hotbox .n,.intro .hotbox .n small,.intro .hotbox .s b,.intro .hotbox .nm span{color:#fff}
+
 #ui{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(9px + env(safe-area-inset-top,0px));display:flex;gap:10px;z-index:30;opacity:0;transition:opacity .3s}
 body.mouse #ui{opacity:1}
 #ui button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 20px/1 var(--t);cursor:pointer}
@@ -140,6 +150,16 @@ body.mouse #ui{opacity:1}
 <body>
 <div id="viewport"><main id="stage">
 <div id="progress"></div>
+
+<section class="slide" data-title="What this is">
+  <h2 class="rv" style="font-size:80px">Make AI need far fewer<br><span class="hot">yes/no answers from people.</span></h2>
+  <div class="lead rv" style="font-size:31px;margin-top:26px;max-width:1300px">A yes/no from a person, a test or a prover is the slow, costly part of AI. This project cuts how many a model needs, and proves when it can stop asking.</div>
+  <div class="intro">
+    <div class="rv"><div class="nm">LastAsk<span>when a model decides</span></div><div class="n">{{LA_Q}} <small>of 16 answers</small></div><div class="s">per decision on MovieLens 1M, at <b>{{LA_ACC}}% vs {{ALL_ACC}}%</b> accuracy. Each stop is proven safe.</div></div>
+    <div class="rv"><div class="nm">BitCut<span>when a model learns</span></div><div class="n">{{RLO}}–{{RHI}}× <small>fewer checks</small></div><div class="s">than tuned GRPO and ES in a toy world. <b>On a real 0.5B model it failed</b>, reported in full.</div></div>
+  </div>
+  <div class="by">A. Adarsh Jagannath <span>· December 2026 · github.com/AdarshJ173/lastask</span></div>
+</section>
 
 <section class="slide" data-title="Counting the bits">
   <h1 class="rv">Counting<br>the <span class="hot">bits.</span></h1>
