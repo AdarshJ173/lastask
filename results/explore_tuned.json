@@ -1,0 +1,32 @@
+{
+ "grpo_sub/8": {
+  "lr": 0.3,
+  "G": 4,
+  "prompts": 2
+ },
+ "es_sub/8": {
+  "sigma": 3.0,
+  "lr": 0.3,
+  "pairs": 4
+ },
+ "grpo_sub/16": {
+  "lr": 0.3,
+  "G": 4,
+  "prompts": 1
+ },
+ "es_sub/16": {
+  "sigma": 1.0,
+  "lr": 0.3,
+  "pairs": 4
+ },
+ "grpo_sub/32": {
+  "lr": 0.3,
+  "G": 4,
+  "prompts": 1
+ },
+ "es_sub/32": {
+  "sigma": 1.0,
+  "lr": 0.3,
+  "pairs": 4
+ }
+}
