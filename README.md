@@ -12,11 +12,14 @@ model really need?**
   checks with the most expected information, and count every bit paid in.
   Phase 1 is a toy-world kill test with criteria written down
   ([PREREGISTRATION.md](PREREGISTRATION.md)) before any learner ran.
-  Outcome: **fails as pre-registered**, with a large real effect at
-  K = 8 and 16 and a collapse at K = 32 that 4x more particles fixes
-  post hoc. Full write-up: [RESULTS.md](RESULTS.md).
+  Phase 1 failed as written (particle collapse at K = 32). The
+  pre-registered re-test on new seeds passed 3 of 4 criteria: 23x to 91x
+  fewer verifier calls than tuned GRPO and ES, but active query choice
+  adds only 1.4x to 2x over a passive Bayesian learner. Full write-up:
+  [RESULTS.md](RESULTS.md).
 
-Run BitCut Phase 1 (NumPy only, about 7 minutes on 4 CPU cores):
+Run BitCut Phase 1 (NumPy only, about 7 minutes on 4 CPU cores; Phase 1b
+`python -m bitcut.run main_1b` takes about 35):
 
     python -m unittest discover -s tests -t .
     python -m bitcut.run tune

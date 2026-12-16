@@ -94,7 +94,8 @@ def main(path=OUT / "runs.csv", p3_rule="max"):
         print(f"  K={K}: vs grpo_sub {ratio(K,'grpo_sub'):.2f}x (need 3), vs es_sub {ratio(K,'es_sub'):.2f}x (need 2), "
               f"vs passive {ratio(K,'passive'):.2f}x (need 1.5)")
     print(f"\nLookup: best end accuracy of any learner {max(lookup_end)*100:.1f}% (must be < 15.5%). "
-          f"Largest placebo gain over base {max(placebo_gain)*100:+.1f} points (must be <= +3).")
+          f"Largest placebo gain over base at any checkpoint {max(placebo_gain)*100:+.1f} points "
+          f"({'Phase 1 limit +3' if p3_rule == 'max' else 'reported only; Phase 1b scores the median'}).")
     print("BitCut amplification at its 90% checkpoint, per seed:",
           {K: [round(x, 2) for x in a] for K, a in amps.items()})
     print("\nVERDICT")

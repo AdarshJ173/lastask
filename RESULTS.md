@@ -1,5 +1,36 @@
 # BitCut Phase 1 results (CPU, toy world)
 
+## Latest: Phase 1b re-test (pre-registered, new seeds 10 to 14)
+
+**P1 PASS, P3 PASS, P4 PASS, P2 FAIL.** With 1,024 particles, BitCut
+reaches 90% held-out accuracy at every K on every seed. Raw numbers:
+`results/runs_1b.csv`, `results/report_1b.txt`.
+
+| Rule | BitCut | Passive Bayes | GRPO (subspace) | GRPO (full) | ES (subspace) |
+|---|---|---|---|---|---|
+| K=4 | 32 | 64 | 1,456 | not reached | 2,912 |
+| K=8 | 45 | 91 | 4,096 | not reached | not reached |
+| K=16 | 91 | 128 | not reached | not reached | not reached |
+| K=32 | 181 | 256 | not reached | not reached | not reached |
+
+- P1: 91x, 45x and 23x fewer calls than tuned GRPO and ES at K = 8, 16, 32
+  (lower bounds where they never got there in 4,096 calls).
+- P2 fails: choosing checks by expected information beat random checks
+  with the same posterior by 2.0x at K=8 but only 1.4x at K=16 and 32
+  (needed 1.5x). As pre-registered, **the claim narrows**: the big gain is
+  Bayesian inference over a tiny adapter subspace; active "bit-cutting" is
+  a real but modest extra (1.4x to 2x), not the engine.
+- P3: lookup stays at chance for every learner; the placebo's median end
+  change is at most -0.4 points in every world (its single-checkpoint
+  maximum was still +32.7, the random-walk tail).
+- P4: amplification 2.6 to 2.8 at the 90% point for every seed and K.
+- Same caveats as below: the subspace learners get the exact basis, the
+  likelihood family matches the world, and BitCut spends tens of
+  thousands of times more forward compute.
+
+The rest of this file is the original Phase 1 run (seeds 0 to 4), which
+failed as written and led to the 1b fix.
+
 **Verdict: the pre-registered test fails as written (all four criteria).**
 The reasons are specific, and two of them point at a real effect, so read
 past the verdict. Raw numbers: `results/runs.csv`, scored by
